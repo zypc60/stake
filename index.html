@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v1.3 / 2026-11-27 / 日历今天日期独立描边突出；计算器二级页面接入历史栈，系统返回/手势返回回到主页并恢复滚动位置 -->
+<!-- build: v1.7 / 2026-12-13 / 顶部说明默认收起；统计图新增「自定义」区间（日度按天、月度按月，自绘日历/月份面板）；计算器独立成 Tab（记账-统计-计算器-更多）；切换 Tab 保留各自滚动位置 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -12,10 +12,25 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
-  .wrap{max-width:480px;margin:0 auto;padding:16px 14px 40px}
+  .wrap{max-width:480px;margin:0 auto;padding:16px 14px 96px}
   h1{font-size:19px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
   .ver{font-size:11px;font-weight:600;color:#fff;background:var(--blue);border-radius:6px;padding:2px 7px}
   .risk{font-size:12px;color:var(--sub);background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px;margin:10px 0 16px}
+  /* 顶部说明：默认收起，只占一行 */
+  .notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;margin:0 0 12px;overflow:hidden}
+  .notice-head{display:flex;align-items:center;gap:6px;padding:9px 11px;cursor:pointer;font-size:12px;color:#9a3412}
+  .notice-head .n-dot{flex:0 0 auto;width:15px;height:15px;border-radius:50%;background:#f59e0b;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .notice-head .n-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .notice-head .n-arrow{flex:0 0 auto;font-size:11px;color:#b45309;font-weight:600}
+  .notice-body{display:none;padding:0 11px 10px;font-size:12px;line-height:1.7;color:#7c4a03}
+  .notice-body p + p{margin-top:4px}
+  .notice.open .notice-body{display:block}
+  .notice.open .notice-head .n-txt{white-space:normal}
+  /* 统计页三列小组卡 */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .grid3 .stat{padding:10px 8px;text-align:center}
+  .grid3 .stat .label{font-size:11px;margin-bottom:2px}
+  .grid3 .stat .value{font-size:15px}
   .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
   .stat .label{font-size:12px;color:var(--sub);margin-bottom:4px}
@@ -39,7 +54,7 @@
   .btn-row{display:flex;gap:10px}
   .btn-row .btn{margin-top:0;flex:1}
   .btn-ghost.danger{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
-  .profit-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .profit-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
   .profit-bar .pb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;box-shadow:0 1px 3px rgba(15,23,42,.06)}
   .profit-bar .pb .k{font-size:11px;color:var(--sub);margin-bottom:2px}
   .profit-bar .pb .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -99,7 +114,7 @@
   .calc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
   .calc-top .title{font-size:16px;font-weight:700}
   .cp-add[disabled]{opacity:.5;cursor:not-allowed}
-  .calc-plans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .calc-plans{display:grid;grid-template-columns:1fr;gap:12px}
   .calc-plan{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
   .cp-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
   .cp-head .name{font-size:14px;font-weight:700;padding:4px 10px;border-radius:8px;background:#eff6ff;color:var(--blue)}
@@ -129,9 +144,49 @@
   .rt-row input{height:36px;font-size:13px}
   .rt-v{display:flex;align-items:center;justify-content:center;height:36px;box-sizing:border-box;background:#f1f5f9;border-radius:10px;font-size:12px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;color:var(--text)}
   .rt-v.pos{color:#15803d} .rt-v.neg{color:var(--red)}
+  /* ===== 底部标签栏 ===== */
+  .tab-pane{display:none}
+  .tab-pane.show{display:block}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:600;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(15,23,42,.06)}
+  .tabbar .tb{flex:1;background:none;border:none;padding:6px 2px;font-size:11px;color:var(--sub);font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.2}
+  .tabbar .tb .ico{width:20px;height:20px;display:block}
+  .tabbar .tb.on{color:var(--blue)}
+  body.calc-open .tabbar{display:none}
+  /* ===== 统计页：总览大卡 ===== */
+  .stat-hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .stat-hero .sh-label{font-size:12px;color:var(--sub)}
+  .stat-hero .sh-value{font-size:31px;font-weight:800;letter-spacing:-.6px;line-height:1.3;font-variant-numeric:tabular-nums}
+  .hero-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .hero-row .hr{background:#f8fafc;border-radius:10px;padding:8px 10px}
+  .hero-row .hr .k{font-size:11px;color:var(--sub)}
+  .hero-row .hr .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px}
+  .hero-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--sub)}
+  .hero-meta b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+  /* ===== 统计图自定义区间 ===== */
+  .card-head{flex-wrap:wrap}
+  .rg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .rg-row .rg-label{font-size:13px;color:var(--sub);flex:0 0 68px}
+  .rg-pick{flex:1;max-width:none;height:40px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;font-size:14px;font-weight:600;color:var(--text);cursor:pointer}
+  .mp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .mp-cell{height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:13px;cursor:pointer;color:var(--text);background:#f8f9fb}
+  .mp-cell.sel{background:var(--blue);color:#fff;font-weight:700}
+  .mp-cell:active{opacity:.85}
+  /* ===== 统计页 ===== */
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .card-head h2{margin-bottom:0}
+  .range{display:flex;gap:4px;background:#f1f5f9;border-radius:9px;padding:2px}
+  .range button{border:none;background:none;font-weight:600;color:var(--sub);cursor:pointer;padding:5px 7px;font-size:11px;border-radius:7px}
+  .range button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .chart svg{display:block;width:100%;height:auto}
+  .chart-empty{padding:26px 0;text-align:center;font-size:13px;color:var(--sub)}
+  .chart-note{font-size:11px;color:var(--sub);margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .legend{display:flex;gap:12px;font-size:11px;color:var(--sub);margin-top:6px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:1px}
   /* ===== 自绘弹窗：不依赖 WebView 的 alert/confirm ===== */
   .dlg-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:9999}
   .dlg-mask.show{display:flex}
+  /* 日历/月份面板需浮在自定义区间弹窗之上 */
+  #dateMask,#mpMask{z-index:10060}
   .dlg{background:#fff;border-radius:16px;width:100%;max-width:320px;padding:20px 18px 16px;box-shadow:0 12px 32px rgba(15,23,42,.18);animation:dlgIn .16s ease-out}
   @keyframes dlgIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
   .dlg-msg{font-size:14px;color:var(--text);line-height:1.6;white-space:pre-wrap;word-break:break-word}
@@ -176,19 +231,20 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>投注盈亏记账 <span class="ver">1.3</span></h1>
-  <!-- 总览 -->
-  <div class="stats">
-    <div class="stat"><div class="label">累计总盈亏</div><div class="value" id="totalProfit">0.00</div></div>
-    <div class="stat"><div class="label">已完成轮次</div><div class="value" id="roundCount">0</div></div>
-    <div class="stat"><div class="label">盈利轮胜率</div><div class="value" id="winRate">—</div></div>
-    <div class="stat"><div class="label">进行中轮次</div><div class="value" id="activeCount">0</div></div>
-  </div>
-  <!-- 盈利拆分 -->
-  <div class="profit-bar">
-    <div class="pb"><div class="k">单关盈利</div><div class="v" id="singleProfit">0.00</div></div>
-    <div class="pb"><div class="k">双关盈利</div><div class="v" id="doubleProfit">0.00</div></div>
-    <div class="pb"><div class="k">单双关总盈利</div><div class="v" id="sumProfit">0.00</div></div>
+  <h1>投注盈亏记账 <span class="ver">1.7</span></h1>
+  <!-- ============ Tab1 记账 ============ -->
+  <div class="tab-pane show" id="tabLedger">
+  <!-- 顶部说明（可折叠，仅本页显示） -->
+  <div class="notice" id="notice">
+    <div class="notice-head" id="noticeHead">
+      <span class="n-dot">!</span>
+      <span class="n-txt">仅用于记录，不构成投注建议</span>
+      <span class="n-arrow" id="noticeArrow">展开 ▼</span>
+    </div>
+    <div class="notice-body" id="noticeBody">
+      <p>本工具仅用于记录每笔投注与每轮盈亏，不提供任何投注建议。输后继续加注（追损）在本金或限额有限时可能造成大额亏损，请理性参与、量力而行。</p>
+      <p>数据仅保存在本机浏览器（localStorage），清除浏览器数据会一并删除。</p>
+    </div>
   </div>
   <!-- 下注表单 -->
   <div class="card">
@@ -197,7 +253,8 @@
       <label>方案</label>
       <div class="seg">
         <label><input type="radio" name="plan" value="single" checked><span class="opt opt-plan">单关</span></label>
-        <label><input type="radio" name="plan" value="double"><span class="opt opt-plan">双关</span></label>
+        <label><input type="radio" name="plan" value="double"><span class="opt opt-plan">二号单</span></label>
+        <label><input type="radio" name="plan" value="third"><span class="opt opt-plan">五号单</span></label>
       </div>
       <div class="row" style="display:flex;gap:10px">
         <div style="flex:1;min-width:0">
@@ -227,7 +284,7 @@
       <label>备注（可选）</label>
       <input type="text" id="note" maxlength="30" placeholder="场次 / 说明">
       <button type="submit" class="btn">记一笔</button>
-      <div class="hint">选「赢」后该方案本轮自动结算并开启新一轮；选「负」则留在当前轮继续累计。两个方案各自独立记账。</div>
+      <div class="hint">选「赢」后该方案本轮自动结算并开启新一轮；选「负」则留在当前轮继续累计。各方案独立记账。</div>
     </form>
   </div>
   <!-- 单关 -->
@@ -249,10 +306,10 @@
     </div>
     <div class="hist-body" id="history-single"></div>
   </div>
-  <!-- 双关 -->
+  <!-- 二号单 -->
   <div class="card">
     <div class="plan-head">
-      <span class="name">双关</span>
+      <span class="name">二号单</span>
       <span class="prof" id="sum-double"></span>
     </div>
     <div class="cur-meta">
@@ -268,22 +325,99 @@
     </div>
     <div class="hist-body" id="history-double"></div>
   </div>
-  <!-- 计算器入口（置于轮次记录下方） -->
-  <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between">
-    <div style="flex:1;min-width:0">
-      <div style="font-size:14px;font-weight:700">投入计算器</div>
-      <div class="hint" style="margin-top:2px">逐轮测算累计投入、到手与盈利，仅作参考，不写入记账</div>
+  <!-- 五号单 -->
+  <div class="card">
+    <div class="plan-head">
+      <span class="name">五号单</span>
+      <span class="prof" id="sum-third"></span>
     </div>
-    <button type="button" class="btn btn-ghost" id="openCalc" style="margin-top:0;flex:0 0 auto;width:auto;padding:0 18px">打开</button>
-  </div>
-  <!-- 回报率计算器入口（置于投入计算器下方） -->
-  <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between">
-    <div style="flex:1;min-width:0">
-      <div style="font-size:14px;font-weight:700">回报率计算器</div>
-      <div class="hint" style="margin-top:2px">逐轮测算盈利与回报率（盈利 ÷ 累计投入），仅作参考，不写入记账</div>
+    <div class="cur-meta">
+      <div class="m"><div class="k">本轮投入</div><div class="v" id="in-third"></div></div>
+      <div class="m"><div class="k">本轮回收</div><div class="v" id="out-third"></div></div>
+      <div class="m"><div class="k">本轮盈亏 / 笔数</div><div class="v" id="cur-third"></div></div>
     </div>
-    <button type="button" class="btn btn-ghost" id="openRate" style="margin-top:0;flex:0 0 auto;width:auto;padding:0 18px">打开</button>
+    <button type="button" class="end-btn" data-end-plan="third">手动结束本轮（提前止损归档）</button>
+    <div class="cur-host" id="curhost-third"></div>
+    <div class="hist-head" data-hist="third">
+      <span id="histlabel-third">历史轮次（0 轮）</span>
+      <span class="arrow" id="histarrow-third">展开 ▼</span>
+    </div>
+    <div class="hist-body" id="history-third"></div>
   </div>
+  </div><!-- /tabLedger -->
+  <!-- ============ Tab2 统计 ============ -->
+  <div class="tab-pane" id="tabStats">
+    <div class="stat-hero">
+      <div class="sh-label">累计总盈亏</div>
+      <div class="sh-value" id="totalProfit">0.00</div>
+      <div class="hero-row">
+        <div class="hr"><div class="k">今日盈亏</div><div class="v" id="stToday">0.00</div></div>
+        <div class="hr"><div class="k">本月盈亏</div><div class="v" id="stMonth">0.00</div></div>
+        <div class="hr"><div class="k">有记录日均</div><div class="v" id="stAvg">0.00</div></div>
+      </div>
+      <div class="hero-meta">
+        <span>已完成 <b id="roundCount">0</b> 轮</span>
+        <span>胜率 <b id="winRate">—</b></span>
+        <span>进行中 <b id="activeCount">0</b> 轮</span>
+      </div>
+    </div>
+    <div class="profit-bar">
+      <div class="pb"><div class="k">单关盈利</div><div class="v" id="singleProfit">0.00</div></div>
+      <div class="pb"><div class="k">二号单盈利</div><div class="v" id="doubleProfit">0.00</div></div>
+      <div class="pb"><div class="k">五号单盈利</div><div class="v" id="thirdProfit">0.00</div></div>
+      <div class="pb"><div class="k">总盈利</div><div class="v" id="sumProfit">0.00</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>每日收益</h2>
+        <div class="range" id="rangeDaily">
+          <button type="button" data-days="7">7天</button>
+          <button type="button" data-days="30" class="on">1个月</button>
+          <button type="button" data-days="90">3个月</button>
+          <button type="button" data-days="0">全部</button>
+          <button type="button" data-days="custom">自定义</button>
+        </div>
+      </div>
+      <div class="chart" id="dailyChart"></div>
+      <div class="chart-note"><span id="dailyNote"></span><span id="dailyPeak"></span></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>月度收益</h2>
+        <div class="range" id="rangeMonthly">
+          <button type="button" data-months="6" class="on">6个月</button>
+          <button type="button" data-months="12">12个月</button>
+          <button type="button" data-months="0">全部</button>
+          <button type="button" data-months="custom">自定义</button>
+        </div>
+      </div>
+      <div class="chart" id="monthlyChart"></div>
+      <div class="chart-note"><span id="monthlyNote"></span><span id="monthlyPeak"></span></div>
+      <div class="legend"><span><i style="background:#16a34a"></i>盈利月</span><span><i style="background:#dc2626"></i>亏损月</span></div>
+    </div>
+  </div>
+  <!-- ============ Tab3 计算器 ============ -->
+  <div class="tab-pane" id="tabCalc">
+    <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:700">投入计算器</div>
+        <div class="hint" style="margin-top:2px">逐轮测算累计投入、到手与盈利，仅作参考，不写入记账</div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="openCalc" style="margin-top:0;flex:0 0 auto;width:auto;padding:0 18px">打开</button>
+    </div>
+    <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:700">回报率计算器</div>
+        <div class="hint" style="margin-top:2px">逐轮测算盈利与回报率（盈利 ÷ 累计投入），仅作参考，不写入记账</div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="openRate" style="margin-top:0;flex:0 0 auto;width:auto;padding:0 18px">打开</button>
+    </div>
+    <div class="card" style="padding:12px 14px">
+      <div class="hint" style="margin:0;font-size:12px;line-height:1.7">两个计算器各自独立存档，与记账数据互不影响；在同一个计算器里新增、删除的轮次会一直保留，下次打开可见。</div>
+    </div>
+  </div>
+  <!-- ============ Tab4 更多 ============ -->
+  <div class="tab-pane" id="tabMore">
   <div class="card">
     <div class="menu-head" id="menuHead">
       <span class="menu-title">更多 · 云备份与设置</span>
@@ -336,12 +470,31 @@
         <button type="button" class="btn btn-ghost" id="jsonImport">导入 JSON</button>
       </div>
       <input type="file" id="jsonFile" accept=".json,application/json" hidden>
-      <div class="hint">账号密码只保存在本机浏览器（localStorage），不会上传到任何第三方。坚果云等公有 WebDAV 若不开放跨域（CORS），浏览器会拦截请求，此时请用下方的本地 JSON 备份。</div>
+      <div class="hint">账号密码只保存在本机浏览器（localStorage），不会上传到任何第三方。坚果云等公有 WebDAV 若不开放跨域（CORS），浏览器会拦截请求，此时请用上方的本地 JSON 备份。</div>
     </div>
   </div>
   <div class="foot">数据仅保存在本机浏览器（localStorage），清除浏览器数据会一并删除。</div>
-  <div class="risk" style="margin-top:12px">说明：本工具仅用于记录每笔投注与每轮盈亏，不提供任何投注建议。输后继续加注（追损）在本金或限额有限时可能造成大额亏损，请理性参与、量力而行。</div>
+  </div><!-- /tabMore -->
 </div>
+<!-- ===== 底部标签栏 ===== -->
+<nav class="tabbar" id="tabbar">
+  <button type="button" class="tb on" data-tab="ledger">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M15.5 4.5l4 4L8 20H4v-4z"/></svg>
+    <span>记账</span>
+  </button>
+  <button type="button" class="tb" data-tab="stats">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M13 16V8"/><path d="M18 16v-3"/></svg>
+    <span>统计</span>
+  </button>
+  <button type="button" class="tb" data-tab="calc">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8"/><path d="M8 12h2"/><path d="M14 12h2"/><path d="M8 16h2"/><path d="M14 16h2"/></svg>
+    <span>计算器</span>
+  </button>
+  <button type="button" class="tb" data-tab="more">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+    <span>更多</span>
+  </button>
+</nav>
 <!-- ===== 自绘确认弹窗 / 轻提示（替代 alert、confirm，兼容 Android WebView） ===== -->
 <div class="dlg-mask" id="dlgMask" role="dialog" aria-modal="true">
   <div class="dlg">
@@ -402,6 +555,41 @@
     </div>
   </div>
 </div>
+<!-- ===== 统计图：自定义时间区间 ===== -->
+<div class="dlg-mask" id="rangeMask" role="dialog" aria-modal="true">
+  <div class="dlg">
+    <h3 id="rangeTitle">自定义区间</h3>
+    <div class="rg-row">
+      <span class="rg-label" id="rgFromLabel">开始日期</span>
+      <button type="button" class="rg-pick" id="rgFrom">—</button>
+    </div>
+    <div class="rg-row">
+      <span class="rg-label" id="rgToLabel">结束日期</span>
+      <button type="button" class="rg-pick" id="rgTo">—</button>
+    </div>
+    <div class="hint" id="rgHint" style="margin-top:10px">日度最小单位为日。</div>
+    <div class="dlg-acts">
+      <button type="button" class="dg" id="rgCancel">取消</button>
+      <button type="button" class="dg primary" id="rgOk">应用</button>
+    </div>
+  </div>
+</div>
+<!-- ===== 自绘月份选择面板 ===== -->
+<div class="dlg-mask" id="mpMask" role="dialog" aria-modal="true">
+  <div class="dlg dp-cal">
+    <h3>选择月份</h3>
+    <div class="dp-nav">
+      <button type="button" class="mini-btn" id="mpPrev">‹</button>
+      <div class="dp-title" id="mpTitle"></div>
+      <button type="button" class="mini-btn" id="mpNext">›</button>
+    </div>
+    <div class="mp-grid" id="mpGrid"></div>
+    <div class="dlg-acts">
+      <button type="button" class="dg" id="mpCancel">取消</button>
+      <button type="button" class="dg primary" id="mpOk">确定</button>
+    </div>
+  </div>
+</div>
 <!-- ===== 投入计算器（二级页面，只读） ===== -->
 <div class="calc-page" id="calcPage">
   <div class="calc-inner">
@@ -428,7 +616,8 @@
 (function(){
   var LS_KEY = 'bet_profit_tracker_v2';
   var WD = ['周日','周一','周二','周三','周四','周五','周六'];
-  var PLAN_META = { single:{name:'单关'}, double:{name:'双关'} };
+  var PLAN_META = { single:{name:'单关'}, double:{name:'二号单'}, third:{name:'五号单'} };
+  var PLAN_KEYS = ['single','double','third'];
   function pad(x){ return String(x).padStart(2,'0'); }
   function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function weekdayOf(dateStr){ var d=new Date(dateStr+'T00:00:00'); return WD[d.getDay()]||''; }
@@ -443,21 +632,35 @@
     return y+'-'+pad(mo)+'-'+pad(d);
   }
   function freshPlan(){ return { current:{bets:[]}, rounds:[] }; }
+  function freshPlans(){ var p = {}; PLAN_KEYS.forEach(function(k){ p[k] = freshPlan(); }); return p; }
+  function freshHist(){ var h = {}; PLAN_KEYS.forEach(function(k){ h[k] = false; }); return h; }
+  // 补齐缺失方案（老数据只有 single/double，升级后自动补 third）
+  function normalizePlans(pl){
+    var out = {};
+    PLAN_KEYS.forEach(function(k){
+      var p = (pl && pl[k]) || {};
+      out[k] = {
+        current: (p.current && p.current.bets) ? p.current : { bets:[] },
+        rounds: p.rounds || []
+      };
+    });
+    return out;
+  }
   function load(){
     try{
       var raw = localStorage.getItem(LS_KEY);
       if(raw){
         var s = JSON.parse(raw);
-        if(s && s.plans){ return s; }
+        if(s && s.plans){ return { plans: normalizePlans(s.plans) }; }
         if(s && s.current){
-          return { plans:{ single:{ current:s.current, rounds:s.rounds||[] }, double:freshPlan() } };
+          return { plans: normalizePlans({ single:{ current:s.current, rounds:s.rounds||[] } }) };
         }
       }
     }catch(e){}
-    return { plans:{ single:freshPlan(), double:freshPlan() } };
+    return { plans: freshPlans() };
   }
   var state = load();
-  var ui = { hist:{ single:false, double:false }, round:{} };
+  var ui = { hist: freshHist(), round:{}, tab:'ledger', chart:{ daily:{mode:30, from:'', to:''}, monthly:{mode:6, from:'', to:''} } };
   var storageWarned = false;
   function save(){
     try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
@@ -477,6 +680,7 @@
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function setText(id, text, className){
     var node = el(id);
+    if(!node) return;
     node.textContent = text;
     if(className !== undefined) node.className = node.className.replace(/\b(pos|neg)\b/g,'').trim() + (className?' '+className:'');
   }
@@ -578,7 +782,7 @@
       : '<div class="empty">暂无已完成轮次</div>';
   }
   function render(){
-    var keys = ['single','double'];
+    var keys = PLAN_KEYS;
     var totalProf = 0, roundN = 0, winN = 0, activeN = 0;
     keys.forEach(function(k){
       var p = state.plans[k];
@@ -588,19 +792,392 @@
       if(p.current.bets.length) activeN++;
     });
     var rate = roundN ? Math.round(winN/roundN*100)+'%' : '—';
-    var singleProf = planTotal(state.plans.single);
-    var doubleProf = planTotal(state.plans.double);
     setText('totalProfit', fmt(totalProf), cls(totalProf));
-    el('roundCount').textContent = roundN;
-    el('winRate').textContent = rate;
-    el('activeCount').textContent = activeN;
-    setText('singleProfit', fmt(singleProf), cls(singleProf));
-    setText('doubleProfit', fmt(doubleProf), cls(doubleProf));
+    var eRound = el('roundCount'); if(eRound) eRound.textContent = roundN;
+    var eRate = el('winRate'); if(eRate) eRate.textContent = rate;
+    var eActive = el('activeCount'); if(eActive) eActive.textContent = activeN;
+    ['single','double','third'].forEach(function(k){
+      var v = planTotal(state.plans[k]);
+      setText(k+'Profit', fmt(v), cls(v));
+    });
     setText('sumProfit', fmt(totalProf), cls(totalProf));
-    renderPlan('single');
-    renderPlan('double');
+    keys.forEach(function(k){ renderPlan(k); });
+    if(ui.tab === 'stats') renderStats();
     save();
   }
+  // ================= 统计页：每日收益曲线 + 月度收益柱状（内联 SVG，无外部依赖） =================
+  function allBetsArr(){
+    var out = [];
+    PLAN_KEYS.forEach(function(k){
+      var p = state.plans[k];
+      (p.rounds||[]).forEach(function(r){ (r.bets||[]).forEach(function(b){ out.push(b); }); });
+      ((p.current && p.current.bets) ? p.current.bets : []).forEach(function(b){ out.push(b); });
+    });
+    return out;
+  }
+  function dateKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function profitMap(){
+    var day = {}, mon = {}, days = 0, total = 0;
+    allBetsArr().forEach(function(b){
+      var v = profit([b]);
+      total += v;
+      var dk = String(b.date||'').slice(0,10);
+      if(!dk) return;
+      if(day[dk] === undefined){ day[dk] = 0; days++; }
+      day[dk] += v;
+      var mk = dk.slice(0,7);
+      if(mon[mk] === undefined) mon[mk] = 0;
+      mon[mk] += v;
+    });
+    return { day:day, mon:mon, days:days, total:total };
+  }
+  function dailySeries(cfg, dayMap){
+    var arr = [], now = new Date(), i, k, d;
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var startD = null, endD = today, span = 0, mode = cfg ? cfg.mode : 30;
+    if(mode === 'custom'){
+      if(!cfg.from || !cfg.to) return arr;
+      startD = new Date(+cfg.from.slice(0,4), +cfg.from.slice(5,7)-1, +cfg.from.slice(8,10));
+      endD = new Date(+cfg.to.slice(0,4), +cfg.to.slice(5,7)-1, +cfg.to.slice(8,10));
+      if(endD < startD) return arr;
+      span = Math.round((endD-startD)/86400000) + 1;
+    } else if(!mode){
+      var ks = Object.keys(dayMap).sort();
+      if(!ks.length) return arr;
+      startD = new Date(+ks[0].slice(0,4), +ks[0].slice(5,7)-1, +ks[0].slice(8,10));
+      if(startD > today) startD = today;
+      span = Math.round((today-startD)/86400000) + 1;
+      if(span < 1) span = 1;
+    } else {
+      span = mode;
+      startD = new Date(today.getFullYear(), today.getMonth(), today.getDate()-(span-1));
+    }
+    if(span > 180){ // 跨度太长按周汇总，避免点过密
+      for(i=0;i<span;i+=7){
+        var sum = 0, lbl = '';
+        for(var j=i;j<Math.min(i+7,span);j++){
+          d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate()+j);
+          k = dateKey(d);
+          sum += dayMap[k]||0;
+          if(j === i) lbl = (d.getMonth()+1)+'/'+d.getDate();
+        }
+        arr.push({ v:sum, label:lbl });
+      }
+      arr.agg = true;
+      return arr;
+    }
+    for(i=0;i<span;i++){
+      d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate()+i);
+      k = dateKey(d);
+      arr.push({ v: dayMap[k]||0, label:(d.getMonth()+1)+'/'+d.getDate() });
+    }
+    return arr;
+  }
+  function monthlySeries(cfg, monMap){
+    var arr = [], now = new Date(), i, d, k;
+    var mode = cfg ? cfg.mode : 6;
+    var yE = now.getFullYear(), mE = now.getMonth()+1, cnt = 0;
+    if(mode === 'custom'){
+      if(!cfg.from || !cfg.to) return arr;
+      var y0 = +cfg.from.slice(0,4), m0 = +cfg.from.slice(5,7);
+      var y1 = +cfg.to.slice(0,4), m1 = +cfg.to.slice(5,7);
+      cnt = (y1-y0)*12 + (m1-m0) + 1;
+      if(cnt < 1) return arr;
+      if(cnt > 36){ cnt = 36; } // 超过三年只画最后三年
+      yE = y1; mE = m1;
+    } else if(!mode){
+      var ks = Object.keys(monMap).sort();
+      if(!ks.length) return arr;
+      var s0y = +ks[0].slice(0,4), s0m = +ks[0].slice(5,7);
+      cnt = (now.getFullYear()-s0y)*12 + (now.getMonth()+1-s0m) + 1;
+      if(cnt < 1) cnt = 1;
+      if(cnt > 36) cnt = 36;
+    } else {
+      cnt = mode;
+    }
+    for(i=cnt-1;i>=0;i--){
+      d = new Date(yE, mE-1-i, 1);
+      k = d.getFullYear()+'-'+pad(d.getMonth()+1);
+      arr.push({ v: monMap[k]||0, label:String(d.getMonth()+1), full:(d.getFullYear()+'年'+(d.getMonth()+1)+'月') });
+    }
+    return arr;
+  }
+  function axisNum(v){
+    var a = Math.abs(v), s = v<0 ? '-' : '';
+    if(a >= 10000) return s + (a/10000).toFixed(a>=100000?0:1).replace(/\.0$/,'') + '万';
+    if(a >= 1000) return s + Math.round(a);
+    return String(Math.round(v));
+  }
+  function scaleOf(data){
+    var vals = data.map(function(d){ return d.v; });
+    var mx = Math.max.apply(null, vals.concat([0]));
+    var mn = Math.min.apply(null, vals.concat([0]));
+    if(mx === mn){ mx = 1; mn = -1; }
+    var padY = (mx-mn)*0.1 || 1;
+    // 全正不向下留白、全负不向上留白，避免空白半屏
+    var lo = mn < 0 ? mn-padY : 0;
+    var hi = mx > 0 ? mx+padY : 0;
+    if(lo === hi){ lo = -1; hi = 1; }
+    var ticks = niceTicks(lo, hi, 4);
+    return { ticks: ticks, min: ticks[0], max: ticks[ticks.length-1] };
+  }
+  // 生成 1/2/5×10^n 的整数档刻度，避免出现 9、-144 这类难读数值
+  function niceTicks(min, max, count){
+    var span = max-min; if(span <= 0) span = 1;
+    var raw = span/count;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var norm = raw/mag;
+    var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
+    var start = Math.floor(min/step)*step;
+    var end = Math.ceil(max/step)*step;
+    var out = [];
+    for(var v = start; v <= end + step*1e-6; v += step){ out.push(Math.round(v*1e6)/1e6); }
+    return out.length >= 2 ? out : [start, start+step];
+  }
+  function gridOf(sc, W, pl, pr, Y){
+    var s = '';
+    sc.ticks.forEach(function(v){
+      var y = Y(v);
+      s += '<line x1="'+pl+'" y1="'+y.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y.toFixed(1)+'" stroke="#eef1f5" stroke-width="1"/>'
+        + '<text x="'+(pl-5)+'" y="'+(y+3.2).toFixed(1)+'" font-size="8.5" fill="#9aa3ae" text-anchor="end">'+axisNum(v)+'</text>';
+    });
+    return s;
+  }
+  function svgLine(data){
+    var W = 340, H = 186, pl = 38, pr = 10, pt = 12, pb = 22;
+    var iw = W-pl-pr, ih = H-pt-pb;
+    var sc = scaleOf(data);
+    function Y(v){ return pt + ih*(sc.max-v)/(sc.max-sc.min); }
+    var n = data.length, step = n>1 ? iw/(n-1) : 0;
+    var pts = data.map(function(d,i){
+      return { x: pl + (n>1 ? i*step : iw/2), y: Y(d.v), v: d.v, label: d.label };
+    });
+    var s = gridOf(sc, W, pl, pr, Y);
+    var y0 = Y(0);
+    s += '<line x1="'+pl+'" y1="'+y0.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y0.toFixed(1)+'" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>';
+    // 面积
+    if(n > 1){
+      var area = 'M'+pts[0].x.toFixed(1)+' '+y0.toFixed(1);
+      pts.forEach(function(p){ area += ' L'+p.x.toFixed(1)+' '+p.y.toFixed(1); });
+      area += ' L'+pts[n-1].x.toFixed(1)+' '+y0.toFixed(1)+' Z';
+      s += '<path d="'+area+'" fill="rgba(37,99,235,.10)" stroke="none"/>';
+    }
+    // 折线
+    var dpath = pts.map(function(p,i){ return (i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1); }).join(' ');
+    s += '<path d="'+dpath+'" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    // 数据点（亏损红、盈利绿、零灰）
+    pts.forEach(function(p){
+      if(n > 14 && p.v === 0) return; // 点太密时只标记有盈亏的日子
+      var c = p.v>0 ? '#16a34a' : (p.v<0 ? '#dc2626' : '#94a3b8');
+      s += '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(n>14?2.9:2.6)+'" fill="'+c+'" stroke="#fff" stroke-width="1"/>';
+    });
+    // 横轴标签
+    var every = n<=7 ? 1 : Math.ceil(n/6);
+    pts.forEach(function(p,i){
+      if(i % every !== 0 && i !== n-1) return;
+      s += '<text x="'+p.x.toFixed(1)+'" y="'+(H-6)+'" font-size="8.5" fill="#9aa3ae" text-anchor="middle">'+p.label+'</text>';
+    });
+    return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+  }
+  function svgBar(data){
+    var W = 340, H = 186, pl = 38, pr = 10, pt = 12, pb = 22;
+    var iw = W-pl-pr, ih = H-pt-pb;
+    var sc = scaleOf(data);
+    function Y(v){ return pt + ih*(sc.max-v)/(sc.max-sc.min); }
+    var s = gridOf(sc, W, pl, pr, Y);
+    var y0 = Y(0);
+    s += '<line x1="'+pl+'" y1="'+y0.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y0.toFixed(1)+'" stroke="#cbd5e1" stroke-width="1"/>';
+    var n = data.length, slot = iw/n, bw = Math.min(26, slot*0.58);
+    data.forEach(function(d,i){
+      var cx = pl + slot*i + slot/2;
+      var y = Y(d.v), top = Math.min(y, y0), hgt = Math.abs(y-y0);
+      var c = d.v>0 ? '#16a34a' : (d.v<0 ? '#dc2626' : '#cbd5e1');
+      if(hgt < 1){ hgt = 1; top = y0-0.5; }
+      s += '<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="3" fill="'+c+'" opacity="'+(d.v===0?0.6:0.88)+'"/>';
+      if(n <= 6 && d.v !== 0){
+        var ty = d.v>0 ? y-4 : y+10;
+        s += '<text x="'+cx.toFixed(1)+'" y="'+ty.toFixed(1)+'" font-size="8" fill="'+(d.v>0?'#15803d':'#b91c1c')+'" text-anchor="middle">'+axisNum(d.v)+'</text>';
+      }
+      s += '<text x="'+cx.toFixed(1)+'" y="'+(H-6)+'" font-size="8.5" fill="#9aa3ae" text-anchor="middle">'+d.label+'</text>';
+    });
+    return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+  }
+  function renderStats(){
+    var pm = profitMap();
+    var today = dateKey(new Date());
+    var mk = today.slice(0,7);
+    var todayV = pm.day[today] || 0, monthV = pm.mon[mk] || 0;
+    var avg = pm.days ? pm.total/pm.days : 0;
+    setText('totalProfit', fmt(pm.total), cls(pm.total));
+    setText('stTotal', fmt(pm.total), cls(pm.total));
+    setText('stToday', fmt(todayV), cls(todayV));
+    setText('stMonth', fmt(monthV), cls(monthV));
+    setText('stAvg', fmt(avg), cls(avg));
+    // 按钮选中态
+    Array.prototype.forEach.call(el('rangeDaily').querySelectorAll('button'), function(b){
+      var v = b.dataset.days === 'custom' ? 'custom' : +b.dataset.days;
+      b.classList.toggle('on', v === ui.chart.daily.mode);
+    });
+    Array.prototype.forEach.call(el('rangeMonthly').querySelectorAll('button'), function(b){
+      var v = b.dataset.months === 'custom' ? 'custom' : +b.dataset.months;
+      b.classList.toggle('on', v === ui.chart.monthly.mode);
+    });
+    // 每日
+    var ds = dailySeries(ui.chart.daily, pm.day);
+    var sum = ds.reduce(function(a,b){ return a+b.v; }, 0);
+    var best = ds.length ? Math.max.apply(null, ds.map(function(d){return d.v;})) : 0;
+    var worst = ds.length ? Math.min.apply(null, ds.map(function(d){return d.v;})) : 0;
+    el('dailyChart').innerHTML = pm.days ? svgLine(ds) : '<div class="chart-empty">还没有记录，记一笔后自动生成曲线</div>';
+    var dcfg = ui.chart.daily, dnote;
+    if(dcfg.mode === 'custom'){
+      dnote = dcfg.from + ' ~ ' + dcfg.to;
+    } else if(dcfg.mode){
+      dnote = '近 ' + (dcfg.mode === 30 ? '1 个月' : dcfg.mode === 90 ? '3 个月' : dcfg.mode + ' 天');
+    } else {
+      dnote = '全部记录';
+    }
+    if(ds.agg) dnote += ' · 按周汇总';
+    el('dailyNote').textContent = dnote + ' · 合计 ' + fmt(sum);
+    el('dailyPeak').textContent = (ds.agg ? '单周最高 ' : '单日最高 ') + fmt(best) + ' · 最低 ' + fmt(worst);
+    // 月度
+    var ms = monthlySeries(ui.chart.monthly, pm.mon);
+    var mcfg = ui.chart.monthly, mnote;
+    if(mcfg.mode === 'custom'){
+      mnote = mcfg.from + ' ~ ' + mcfg.to;
+    } else if(mcfg.mode){
+      mnote = '近 ' + mcfg.mode + ' 个月';
+    } else {
+      mnote = '全部记录';
+    }
+    var msum = ms.reduce(function(a,b){ return a+b.v; }, 0);
+    var mbest = ms.length ? Math.max.apply(null, ms.map(function(d){return d.v;})) : 0;
+    var mworst = ms.length ? Math.min.apply(null, ms.map(function(d){return d.v;})) : 0;
+    el('monthlyChart').innerHTML = pm.days ? svgBar(ms) : '<div class="chart-empty">还没有记录，记一笔后自动生成月度统计</div>';
+    el('monthlyNote').textContent = mnote + ' · 合计 ' + fmt(msum);
+    el('monthlyPeak').textContent = '最高 ' + fmt(mbest) + ' · 最低 ' + fmt(mworst);
+  }
+  // ================= 自定义时间区间 =================
+  var rgCtx = null, rgVal = { from:'', to:'' }, rgCb = null;
+  function todayISO(){ return dateKey(new Date()); }
+  function thisYM(){ var t = new Date(); return t.getFullYear()+'-'+pad(t.getMonth()+1); }
+  function shiftDay(iso, n){
+    var d = new Date(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10)+n);
+    return dateKey(d);
+  }
+  function openRange(which){
+    rgCtx = which;
+    var cfg = ui.chart[which];
+    var isMon = which === 'monthly';
+    el('rangeTitle').textContent = (isMon ? '月度收益' : '每日收益') + ' · 自定义区间';
+    el('rgFromLabel').textContent = isMon ? '开始月份' : '开始日期';
+    el('rgToLabel').textContent = isMon ? '结束月份' : '结束日期';
+    el('rgHint').textContent = isMon ? '按月筛选，最小单位为「月」，最多回溯 36 个月。' : '按天筛选，最小单位为「日」，跨度超过 26 天自动按周汇总。';
+    if(cfg.mode === 'custom' && cfg.from && cfg.to){
+      rgVal = { from:cfg.from, to:cfg.to };
+    } else if(isMon){
+      var d = new Date();
+      rgVal = { from:(d.getFullYear()+'-'+pad(d.getMonth()+1)), to:thisYM() };
+    } else {
+      rgVal = { from:shiftDay(todayISO(), -29), to:todayISO() };
+    }
+    syncRangeUI();
+    el('rangeMask').classList.add('show');
+  }
+  function syncRangeUI(){
+    el('rgFrom').textContent = rgVal.from || '—';
+    el('rgTo').textContent = rgVal.to || '—';
+  }
+  function closeRange(){ el('rangeMask').classList.remove('show'); }
+  el('rgCancel').addEventListener('click', closeRange);
+  el('rangeMask').addEventListener('click', function(e){ if(e.target === el('rangeMask')) closeRange(); });
+  el('rgFrom').addEventListener('click', function(){
+    if(rgCtx === 'monthly'){ openMonthPicker(rgVal.from, function(v){ rgVal.from = v; syncRangeUI(); }); }
+    else { openDatePicker(rgVal.from, function(v){ rgVal.from = v; syncRangeUI(); }); }
+  });
+  el('rgTo').addEventListener('click', function(){
+    if(rgCtx === 'monthly'){ openMonthPicker(rgVal.to, function(v){ rgVal.to = v; syncRangeUI(); }); }
+    else { openDatePicker(rgVal.to, function(v){ rgVal.to = v; syncRangeUI(); }); }
+  });
+  el('rgOk').addEventListener('click', function(){
+    if(!rgVal.from || !rgVal.to){ uiAlert('请先选择开始与结束时间'); return; }
+    if(rgVal.from > rgVal.to){
+      if(rgCtx === 'monthly') rgVal.to = rgVal.from;
+      else { var tmp = rgVal.from; rgVal.from = rgVal.to; rgVal.to = tmp; }
+      syncRangeUI();
+    }
+    var cfg = ui.chart[rgCtx];
+    cfg.mode = 'custom'; cfg.from = rgVal.from; cfg.to = rgVal.to;
+    closeRange(); renderStats();
+  });
+  // ================= 月份选择面板 =================
+  var mpCb = null, mpVal = '', mpView = 0;
+  function openMonthPicker(current, cb){
+    var t = new Date();
+    mpCb = cb;
+    mpVal = /^\d{4}-\d{2}$/.test(current||'') ? current : (t.getFullYear()+'-'+pad(t.getMonth()+1));
+    mpView = +mpVal.slice(0,4);
+    renderMonthGrid();
+    el('mpMask').classList.add('show');
+  }
+  function renderMonthGrid(){
+    el('mpTitle').textContent = mpView + ' 年';
+    var h = '';
+    for(var m=1;m<=12;m++){
+      var key = mpView+'-'+pad(m);
+      h += '<div class="mp-cell'+(key === mpVal ? ' sel' : '')+'" data-m="'+m+'">'+m+'月</div>';
+    }
+    el('mpGrid').innerHTML = h;
+  }
+  el('mpPrev').addEventListener('click', function(){ mpView--; renderMonthGrid(); });
+  el('mpNext').addEventListener('click', function(){ mpView++; renderMonthGrid(); });
+  el('mpGrid').addEventListener('click', function(e){
+    var c = e.target.closest('[data-m]'); if(!c) return;
+    mpVal = mpView+'-'+pad(+c.dataset.m);
+    Array.prototype.forEach.call(el('mpGrid').querySelectorAll('.mp-cell'), function(x){ x.classList.remove('sel'); });
+    c.classList.add('sel');
+  });
+  el('mpCancel').addEventListener('click', function(){ el('mpMask').classList.remove('show'); });
+  el('mpMask').addEventListener('click', function(e){ if(e.target === el('mpMask')) el('mpMask').classList.remove('show'); });
+  el('mpOk').addEventListener('click', function(){
+    el('mpMask').classList.remove('show');
+    if(mpCb) mpCb(mpVal);
+  });
+  // ================= 底部标签栏切换 =================
+  var TAB_PANES = { ledger:'tabLedger', stats:'tabStats', calc:'tabCalc', more:'tabMore' };
+  var tabScroll = { ledger:0, stats:0, calc:0, more:0 };
+  function switchTab(name){
+    if(!TAB_PANES[name]) return;
+    if(ui.tab && TAB_PANES[ui.tab]) tabScroll[ui.tab] = window.scrollY || window.pageYOffset || 0;
+    ui.tab = name;
+    Object.keys(TAB_PANES).forEach(function(k){
+      el(TAB_PANES[k]).classList.toggle('show', k === name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabbar .tb'), function(b){
+      b.classList.toggle('on', b.dataset.tab === name);
+    });
+    if(name === 'stats') renderStats();
+    if(name === 'more' && !menuOpen){
+      menuOpen = true;
+      el('menuBody').classList.add('open');
+      el('menuArrow').textContent = '收起 ▲';
+    }
+    // 回到该标签上次所在位置（整页刷新后从顶部开始）
+    window.scrollTo(0, tabScroll[name] || 0);
+  }
+  el('tabbar').addEventListener('click', function(e){
+    var b = e.target.closest('[data-tab]'); if(!b) return;
+    switchTab(b.dataset.tab);
+  });
+  el('rangeDaily').addEventListener('click', function(e){
+    var b = e.target.closest('[data-days]'); if(!b) return;
+    if(b.dataset.days === 'custom'){ openRange('daily'); return; }
+    ui.chart.daily.mode = +b.dataset.days; renderStats();
+  });
+  el('rangeMonthly').addEventListener('click', function(e){
+    var b = e.target.closest('[data-months]'); if(!b) return;
+    if(b.dataset.months === 'custom'){ openRange('monthly'); return; }
+    ui.chart.monthly.mode = +b.dataset.months; renderStats();
+  });
   // 日期默认今天
   el('betDate').value = todayStr();
   var payoutInput = el('payout');
@@ -880,7 +1457,8 @@
   function mapPlan(s){
     s = String(s||'').trim();
     if(s==='单关'||s==='single') return 'single';
-    if(s==='双关'||s==='double') return 'double';
+    if(s==='二号单'||s==='双关'||s==='double') return 'double';
+    if(s==='五号单'||s==='third') return 'third';
     return null;
   }
   function mapResult(s){ s = String(s||'').trim(); return (s==='win'||s==='赢')?'win':'lose'; }
@@ -892,7 +1470,7 @@
   }
   function exportCSV(){
     var csv = '﻿' + ['方案','日期','星期','时间','结果','投注金额','到手金额','赔率','备注','状态'].join(',') + '\n';
-    ['single','double'].forEach(function(k){
+    PLAN_KEYS.forEach(function(k){
       var p = state.plans[k], name = PLAN_META[k].name;
       p.rounds.forEach(function(r){ r.bets.forEach(function(b){ csv += csvRow(name, b, '已结算'); }); });
       p.current.bets.forEach(function(b){ csv += csvRow(name, b, '进行中'); });
@@ -919,8 +1497,8 @@
     reader.onload = function(ev){
       var txt = ev.target.result.replace(/^﻿/, '');
       var lines = txt.split(/\r\n|\n|\r/);
-      var ns = { plans:{ single:freshPlan(), double:freshPlan() } };
-      var groups = { single:{}, double:{} };
+      var ns = { plans: freshPlans() };
+      var groups = { single:{}, double:{}, third:{} };
       var cnt = 0;
       lines.forEach(function(line, idx){
         if(!line.trim()) return;
@@ -953,7 +1531,7 @@
         cnt++;
       });
       state = ns;
-      ui.round = {}; ui.hist = { single:false, double:false };
+      ui.round = {}; ui.hist = freshHist();
       save(); render();
       toast('导入完成，共 '+cnt+' 条记录');
     };
@@ -973,8 +1551,8 @@
   el('clearAll').addEventListener('click', function(){
     uiConfirm('确定清空全部历史与当前轮记录？此操作不可恢复。', function(ok){
       if(!ok) return;
-      state = { plans:{ single:freshPlan(), double:freshPlan() } };
-      ui.round = {}; ui.hist = { single:false, double:false };
+      state = { plans: freshPlans() };
+      ui.round = {}; ui.hist = freshHist();
       render();
       toast('已清空全部记录');
     }, { danger:true, okText:'清空' });
@@ -1054,7 +1632,7 @@
   }
   function davPayload(){
     return JSON.stringify({
-      app:'bet_profit_tracker', version:'1.3',
+      app:'bet_profit_tracker', version:'1.7',
       savedAt:new Date().toISOString(), state:state
     });
   }
@@ -1074,12 +1652,8 @@
     });
   }
   function applyRestored(st, savedAt){
-    var s = st.plans.single || {}, d = st.plans.double || {};
-    state = { plans:{
-      single:{ current: (s.current && s.current.bets) ? s.current : { bets:[] }, rounds: s.rounds || [] },
-      double:{ current: (d.current && d.current.bets) ? d.current : { bets:[] }, rounds: d.rounds || [] }
-    } };
-    ui.round = {}; ui.hist = { single:false, double:false };
+    state = { plans: normalizePlans(st.plans) };
+    ui.round = {}; ui.hist = freshHist();
     render();
     var when = savedAt ? new Date(savedAt).toLocaleString('zh-CN') : '未知时间';
     toast('已恢复 ' + when + ' 的备份');
@@ -1088,7 +1662,7 @@
     var p;
     try{ p = JSON.parse(text); }catch(e){ return { err:'bad-json' }; }
     var st = (p && p.state) ? p.state : (p && p.plans ? p : null);
-    if(!st || !st.plans || !st.plans.single || !st.plans.double) return { err:'bad-shape' };
+    if(!st || !st.plans || (!st.plans.single && !st.plans.double)) return { err:'bad-shape' };
     return { ok:true, state:st, savedAt:p.savedAt };
   }
   function davRestore(){
@@ -1156,6 +1730,11 @@
     };
     reader.readAsText(file, 'UTF-8');
   }
+  // 说明条款折叠（默认收起，仅记账页可见）
+  el('noticeHead').addEventListener('click', function(){
+    var open = el('notice').classList.toggle('open');
+    el('noticeArrow').textContent = open ? '收起 ▲' : '展开 ▼';
+  });
   // 菜单交互
   var menuOpen = false;
   el('menuHead').addEventListener('click', function(){
@@ -1191,11 +1770,24 @@
   })();
   // ================= 投入计算器（二级页面，只读参考，独立存档） =================
   var CALC_KEY = 'bet_calc_v1';
-  function defaultCalc(){ return { single:{odds:1.9, rows:[]}, double:{odds:1.9, rows:[]} }; }
+  function defaultCalc(){
+    var c = {};
+    PLAN_KEYS.forEach(function(k){ c[k] = { odds:1.9, rows:[] }; });
+    return c;
+  }
   function loadCalc(){
     try{
       var raw = localStorage.getItem(CALC_KEY);
-      if(raw){ var c = JSON.parse(raw); if(c && c.single && c.double) return c; }
+      if(raw){
+        var c = JSON.parse(raw);
+        if(c){
+          var out = defaultCalc();
+          PLAN_KEYS.forEach(function(k){
+            if(c[k] && c[k].rows){ out[k] = { odds: n(c[k].odds)>0?n(c[k].odds):1.9, rows: c[k].rows }; }
+          });
+          return out;
+        }
+      }
     }catch(e){}
     return defaultCalc();
   }
@@ -1239,7 +1831,8 @@
       + '</div>';
   }
   function renderCalc(){
-    el('calcBody').innerHTML = '<div class="calc-plans">' + planHTML('single', calc.single) + planHTML('double', calc.double) + '</div>';
+    el('calcBody').innerHTML = '<div class="calc-plans">' +
+      PLAN_KEYS.map(function(k){ return planHTML(k, calc[k]); }).join('') + '</div>';
   }
   // ===== 二级页面历史栈：系统返回手势/浏览器返回键先关闭计算器，不跳出网页；并恢复主页滚动位置 =====
   var savedScroll = 0, histPushed = false;
@@ -1272,9 +1865,9 @@
   el('openCalc').addEventListener('click', openCalc);
   el('calcBack').addEventListener('click', closeCalc);
   el('calcClearAll').addEventListener('click', function(){
-    uiConfirm('确定清空单关、双关两张表的全部轮次？', function(ok){
+    uiConfirm('确定清空单关、二号单、五号单三张表的全部轮次？', function(ok){
       if(!ok) return;
-      calc.single.rows = []; calc.double.rows = [];
+      PLAN_KEYS.forEach(function(k){ calc[k].rows = []; });
       renderCalc(); saveCalc(); toast('已清空全部表');
     }, { danger:true, okText:'清空' });
   });
@@ -1330,7 +1923,7 @@
       }, { danger:true, okText:'清空' });
     }
   });
-  // ================= 回报率计算器（二级页面，只读参考，独立存档；不分单双关） =================
+  // ================= 回报率计算器（二级页面，只读参考，独立存档；不分方案） =================
   var RATE_KEY = 'bet_rate_v1';
   function defaultRate(){ return { odds:1.9, rows:[] }; }
   function loadRate(){
