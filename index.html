@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v1.7 / 2026-12-13 / 顶部说明默认收起；统计图新增「自定义」区间（日度按天、月度按月，自绘日历/月份面板）；计算器独立成 Tab（记账-统计-计算器-更多）；切换 Tab 保留各自滚动位置 -->
+<!-- build: v1.3.2 / 2026-12-13 / 顶部说明默认收起；统计图自定义区间（日按天、月按月）；计算器 Tab 仅保留回报率计算器并直接展开（不再二级页）；回报率支持按方案导入当前轮次（二次确认）；切换 Tab 保留滚动位置；支持金额 0 的未投入记录 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -48,6 +48,9 @@
   .seg input:checked + .opt-plan{background:var(--blue);border-color:var(--blue);color:#fff}
   .seg input:checked + .opt-win{background:var(--green);border-color:var(--green);color:#fff}
   .seg input:checked + .opt-lose{background:var(--red);border-color:var(--red);color:#fff}
+  .seg input:checked + .opt-skip{background:#64748b;border-color:#64748b;color:#fff}
+  .skip-tag{color:#64748b;font-weight:700}
+  .bet-skip .bet-main{opacity:.85}
   .btn{width:100%;height:46px;border:none;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
   .btn:active{opacity:.85}
   .btn-ghost{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;height:38px;font-size:13px;font-weight:600;margin-top:8px}
@@ -139,7 +142,7 @@
   .rt-th span:nth-child(2),.rt-th span:nth-child(3),.rt-th span:nth-child(4),.rt-th span:nth-child(5){text-align:center}
   .cp-tr{padding:8px 0;border-bottom:1px solid var(--line)}
   .cp-tr:last-child{border-bottom:none}
-  .rt-label{font-size:11px;color:var(--sub);display:flex;flex-direction:column;gap:3px;align-items:flex-start;justify-content:center;min-height:36px}
+  .rt-label{font-size:11px;color:var(--sub);display:flex;flex-direction:row;align-items:center;gap:6px;min-height:36px;white-space:nowrap}
   .rt-del{background:none;border:none;color:var(--red);font-size:11px;cursor:pointer;padding:0;line-height:1.2}
   .rt-row input{height:36px;font-size:13px}
   .rt-v{display:flex;align-items:center;justify-content:center;height:36px;box-sizing:border-box;background:#f1f5f9;border-radius:10px;font-size:12px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;color:var(--text)}
@@ -167,6 +170,10 @@
   .rg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
   .rg-row .rg-label{font-size:13px;color:var(--sub);flex:0 0 68px}
   .rg-pick{flex:1;max-width:none;height:40px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;font-size:14px;font-weight:600;color:var(--text);cursor:pointer}
+  .imp-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .imp-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8f9fb;cursor:pointer;font-size:14px;font-weight:600;color:var(--text)}
+  .imp-item .imp-meta{font-size:12px;color:var(--sub);font-weight:500}
+  .imp-item:active{opacity:.85}
   .mp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
   .mp-cell{height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:13px;cursor:pointer;color:var(--text);background:#f8f9fb}
   .mp-cell.sel{background:var(--blue);color:#fff;font-weight:700}
@@ -231,7 +238,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>投注盈亏记账 <span class="ver">1.7</span></h1>
+  <h1>投注盈亏记账 <span class="ver">1.3.2</span></h1>
   <!-- ============ Tab1 记账 ============ -->
   <div class="tab-pane show" id="tabLedger">
   <!-- 顶部说明（可折叠，仅本页显示） -->
@@ -263,7 +270,7 @@
         </div>
         <div style="flex:1;min-width:0">
           <label>投注金额（元）</label>
-          <input type="number" id="amount" min="0" step="0.01" placeholder="如 10" required>
+          <input type="number" id="amount" min="0" step="0.01" placeholder="如 10，填 0 = 未投入" inputmode="decimal">
         </div>
       </div>
       <label>结果</label>
@@ -284,7 +291,7 @@
       <label>备注（可选）</label>
       <input type="text" id="note" maxlength="30" placeholder="场次 / 说明">
       <button type="submit" class="btn">记一笔</button>
-      <div class="hint">选「赢」后该方案本轮自动结算并开启新一轮；选「负」则留在当前轮继续累计。各方案独立记账。</div>
+      <div class="hint">选「赢」后该方案本轮自动结算并开启新一轮；选「负」则留在当前轮继续累计。投注金额填 0 表示本轮未投入（只记录轮次，不计盈亏与胜率）。各方案独立记账。</div>
     </form>
   </div>
   <!-- 单关 -->
@@ -398,22 +405,19 @@
   </div>
   <!-- ============ Tab3 计算器 ============ -->
   <div class="tab-pane" id="tabCalc">
-    <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <div style="flex:1;min-width:0">
-        <div style="font-size:14px;font-weight:700">投入计算器</div>
-        <div class="hint" style="margin-top:2px">逐轮测算累计投入、到手与盈利，仅作参考，不写入记账</div>
+    <div class="card">
+      <div class="card-head" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <h2 style="margin:0">回报率计算器</h2>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="mini-btn" id="rateImport">导入当前轮次</button>
+            <button type="button" class="mini-btn danger" id="rateClearAll">清空全部</button>
+          </div>
+        </div>
+        <div class="hint" style="margin:0">逐轮测算盈利与回报率（盈利 ÷ 累计投入），仅作参考，不写入记账</div>
       </div>
-      <button type="button" class="btn btn-ghost" id="openCalc" style="margin-top:0;flex:0 0 auto;width:auto;padding:0 18px">打开</button>
-    </div>
-    <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <div style="flex:1;min-width:0">
-        <div style="font-size:14px;font-weight:700">回报率计算器</div>
-        <div class="hint" style="margin-top:2px">逐轮测算盈利与回报率（盈利 ÷ 累计投入），仅作参考，不写入记账</div>
-      </div>
-      <button type="button" class="btn btn-ghost" id="openRate" style="margin-top:0;flex:0 0 auto;width:auto;padding:0 18px">打开</button>
-    </div>
-    <div class="card" style="padding:12px 14px">
-      <div class="hint" style="margin:0;font-size:12px;line-height:1.7">两个计算器各自独立存档，与记账数据互不影响；在同一个计算器里新增、删除的轮次会一直保留，下次打开可见。</div>
+      <div id="rateBody"></div>
+      <div class="hint" style="margin-top:12px;font-size:12px;line-height:1.7">本表独立存档，与记账数据互不影响；导入只覆盖本表，不会修改记账记录。</div>
     </div>
   </div>
   <!-- ============ Tab4 更多 ============ -->
@@ -590,26 +594,15 @@
     </div>
   </div>
 </div>
-<!-- ===== 投入计算器（二级页面，只读） ===== -->
-<div class="calc-page" id="calcPage">
-  <div class="calc-inner">
-    <div class="calc-top">
-      <button type="button" class="mini-btn" id="calcBack">← 返回</button>
-      <div class="title">投入计算器</div>
-      <button type="button" class="mini-btn danger" id="calcClearAll" style="margin-left:auto">清空全部</button>
+<!-- ===== 回报率计算器：导入当前轮次，选择方案 ===== -->
+<div class="dlg-mask" id="impMask" role="dialog" aria-modal="true">
+  <div class="dlg">
+    <h3>导入当前轮次</h3>
+    <div class="hint" style="margin:0 0 6px">选择要导入哪个方案的当前轮次注单</div>
+    <div class="imp-list" id="impList"></div>
+    <div class="dlg-acts">
+      <button type="button" class="dg" id="impCancel">取消</button>
     </div>
-    <div id="calcBody"></div>
-  </div>
-</div>
-<!-- ===== 回报率计算器（二级页面，只读，独立存档） ===== -->
-<div class="calc-page" id="ratePage">
-  <div class="calc-inner">
-    <div class="calc-top">
-      <button type="button" class="mini-btn" id="rateBack">← 返回</button>
-      <div class="title">回报率计算器</div>
-      <button type="button" class="mini-btn danger" id="rateClearAll" style="margin-left:auto">清空全部</button>
-    </div>
-    <div id="rateBody"></div>
   </div>
 </div>
 <script>
@@ -729,15 +722,17 @@
   }
   function betListHTML(bets, planKey, roundRef){
     return bets.map(function(b, i){
-      var tag = b.result==='win'?'<span class="pos">赢</span>':'<span class="neg">负</span>';
+      var isSkip = b.result === 'skip' || n(b.amount) <= 0;
+      var tag = isSkip ? '<span class="skip-tag">不投</span>' : (b.result==='win'?'<span class="pos">赢</span>':'<span class="neg">负</span>');
       var oddsTxt = (b.result==='win' && b.odds!=null && n(b.odds)>0) ? ' · 赔率 '+Number(b.odds).toFixed(2) : '';
       var dt = b.date+' '+b.weekday+(b.time?' '+b.time:'');
       var ref = ' data-plan="'+planKey+'" data-round="'+roundRef+'"';
-      return '<div class="bet">'
-        + '<div class="bet-main"><div>投注 '+fmt(b.amount)+' 元 · '+tag+oddsTxt
+      var mainTxt = isSkip ? '本轮未投入 · 金额 0 元' : '投注 '+fmt(b.amount)+' 元 · '+tag+oddsTxt;
+      return '<div class="bet'+(isSkip?' bet-skip':'')+'">'
+        + '<div class="bet-main"><div>'+mainTxt
         + (b.note?'<div class="meta">'+esc(b.note)+'</div>':'')
         + '<div class="meta">'+esc(dt)+'</div></div>'
-        + '<div>'+(b.result==='win'?'到手 '+fmt(b.payout):'—')+'</div></div>'
+        + '<div>'+(isSkip ? '不计盈亏' : (b.result==='win'?'到手 '+fmt(b.payout):'—'))+'</div></div>'
         + '<div class="bet-actions">'
         + '<button type="button" class="mini-btn"'+ref+' data-edit-bet="'+i+'">编辑</button>'
         + '<button type="button" class="mini-btn danger"'+ref+' data-del-bet="'+i+'">删除</button>'
@@ -819,6 +814,7 @@
   function profitMap(){
     var day = {}, mon = {}, days = 0, total = 0;
     allBetsArr().forEach(function(b){
+      if(n(b.amount) <= 0) return; // 「不投」记录不计入日/月统计
       var v = profit([b]);
       total += v;
       var dk = String(b.date||'').slice(0,10);
@@ -1027,7 +1023,9 @@
     var sum = ds.reduce(function(a,b){ return a+b.v; }, 0);
     var best = ds.length ? Math.max.apply(null, ds.map(function(d){return d.v;})) : 0;
     var worst = ds.length ? Math.min.apply(null, ds.map(function(d){return d.v;})) : 0;
-    el('dailyChart').innerHTML = pm.days ? svgLine(ds) : '<div class="chart-empty">还没有记录，记一笔后自动生成曲线</div>';
+    var anyRec = allBetsArr().length > 0;
+    el('dailyChart').innerHTML = pm.days ? svgLine(ds)
+      : '<div class="chart-empty">'+(anyRec ? '目前只有「不投」记录，不计入收益曲线' : '还没有记录，记一笔后自动生成曲线')+'</div>';
     var dcfg = ui.chart.daily, dnote;
     if(dcfg.mode === 'custom'){
       dnote = dcfg.from + ' ~ ' + dcfg.to;
@@ -1052,7 +1050,8 @@
     var msum = ms.reduce(function(a,b){ return a+b.v; }, 0);
     var mbest = ms.length ? Math.max.apply(null, ms.map(function(d){return d.v;})) : 0;
     var mworst = ms.length ? Math.min.apply(null, ms.map(function(d){return d.v;})) : 0;
-    el('monthlyChart').innerHTML = pm.days ? svgBar(ms) : '<div class="chart-empty">还没有记录，记一笔后自动生成月度统计</div>';
+    el('monthlyChart').innerHTML = pm.days ? svgBar(ms)
+      : '<div class="chart-empty">'+(anyRec ? '目前只有「不投」记录，不计入月度统计' : '还没有记录，记一笔后自动生成月度统计')+'</div>';
     el('monthlyNote').textContent = mnote + ' · 合计 ' + fmt(msum);
     el('monthlyPeak').textContent = '最高 ' + fmt(mbest) + ' · 最低 ' + fmt(mworst);
   }
@@ -1156,6 +1155,7 @@
       b.classList.toggle('on', b.dataset.tab === name);
     });
     if(name === 'stats') renderStats();
+    if(name === 'calc') renderRate();
     if(name === 'more' && !menuOpen){
       menuOpen = true;
       el('menuBody').classList.add('open');
@@ -1210,10 +1210,13 @@
   syncResult();
   el('betForm').addEventListener('submit',function(e){
     e.preventDefault();
-    var amount = n(el('amount').value);
-    if(amount<=0){ uiAlert('请填写大于 0 的投注金额'); return; }
     var planKey = document.querySelector('input[name=plan]:checked').value;
     var result = document.querySelector('input[name=result]:checked').value;
+    var rawAmount = String(el('amount').value).trim();
+    if(rawAmount === ''){ uiAlert('请填写投注金额，填 0 表示本轮未投入'); return; }
+    var amount = n(rawAmount);
+    // 金额 0：按「未投入」记录（只占轮次，不计盈亏）
+    if(amount <= 0){ amount = 0; result = 'skip'; toast('金额为 0，已按「本轮未投入」记录'); }
     var payout = n(payoutInput.value);
     if(result==='win' && payout<0){ uiAlert('到手金额不能为负'); return; }
     var odds = n(oddsInput.value);
@@ -1232,6 +1235,7 @@
       plan.current = { bets:[] };
     }
     el('amount').value=''; payoutInput.value=''; oddsInput.value=''; el('note').value='';
+    syncResult();
     render();
   });
   document.addEventListener('click', function(e){
@@ -1308,17 +1312,21 @@
   }
   function getBet(ctx){ var arr = resolveBetArr(ctx); return arr && arr[ctx.idx] ? arr[ctx.idx] : null; }
   function syncEditResult(){
-    var isWin = document.querySelector('input[name=editResult]:checked').value === 'win';
+    var isWin = (document.querySelector('input[name=editResult]:checked')||{}).value === 'win';
     el('editOdds').disabled = !isWin;
     el('editPayout').disabled = !isWin;
     el('editOdds').style.opacity = isWin ? '1' : '.5';
     el('editPayout').style.opacity = isWin ? '1' : '.5';
+    el('editAmount').disabled = false;
   }
   function openEdit(ctx){
     var b = getBet(ctx); if(!b) return;
     editCtx = ctx;
     el('editDate').value = normDate(b.date);
-    document.querySelector('input[name=editResult][value="'+b.result+'"]').checked = true;
+    var eres = (b.result === 'skip' || n(b.amount) <= 0) ? 'lose' : b.result;
+    var er = document.querySelector('input[name=editResult][value="'+eres+'"]');
+    if(!er) er = document.querySelector('input[name=editResult][value="lose"]');
+    er.checked = true;
     el('editAmount').value = b.amount;
     el('editOdds').value = b.odds != null ? b.odds : '';
     el('editPayout').value = b.payout || '';
@@ -1330,9 +1338,9 @@
   function saveEdit(){
     var b = getBet(editCtx);
     if(!b){ closeEdit(); return; }
-    var amount = n(el('editAmount').value);
-    if(amount <= 0){ uiAlert('金额必须大于 0'); return; }
     var result = document.querySelector('input[name=editResult]:checked').value;
+    var amount = n(el('editAmount').value);
+    if(amount <= 0){ result = 'skip'; amount = 0; }
     var odds = n(el('editOdds').value), payout = n(el('editPayout').value);
     var dateStr = normDate(el('editDate').value);
     b.amount = amount;
@@ -1348,8 +1356,9 @@
   }
   function delBet(ctx){
     var b = getBet(ctx); if(!b) return;
-    var tag = b.result === 'win' ? '赢' : '负';
-    uiConfirm('确定删除这一笔投注？\n'+fmt(b.amount)+' 元 · '+tag, function(ok){
+    var isSkip = b.result === 'skip' || n(b.amount) <= 0;
+    var tag = isSkip ? '不投' : (b.result === 'win' ? '赢' : '负');
+    uiConfirm('确定删除这一笔'+(isSkip?'「未投入」':'投注')+'记录？\n'+fmt(b.amount)+' 元 · '+tag, function(ok){
       if(!ok) return;
       var p = state.plans[ctx.plan];
       var arr = ctx.round === 'cur' ? p.current.bets : p.rounds[ctx.round].bets;
@@ -1461,11 +1470,15 @@
     if(s==='五号单'||s==='third') return 'third';
     return null;
   }
-  function mapResult(s){ s = String(s||'').trim(); return (s==='win'||s==='赢')?'win':'lose'; }
+  function mapResult(s){
+    s = String(s||'').trim();
+    if(s==='skip'||s==='不投'||s==='未投') return 'skip';
+    return (s==='win'||s==='赢')?'win':'lose';
+  }
   function csvRow(name, b, status){
     var odds = (b.result==='win' && b.odds!=null && n(b.odds)>0) ? Number(b.odds).toFixed(2) : '';
     return [csvField(name), csvField(b.date), csvField(b.weekday), csvField(b.time||''),
-      csvField(b.result==='win'?'赢':'负'), csvField(b.amount), csvField(b.payout),
+      csvField(b.result==='skip'?'不投':(b.result==='win'?'赢':'负')), csvField(b.amount), csvField(b.payout),
       csvField(odds), csvField(b.note||''), csvField(status)].join(',') + '\n';
   }
   function exportCSV(){
@@ -1509,7 +1522,11 @@
         var weekday = (arr[2]||'').trim() || weekdayOf(date);
         var time = (arr[3]||'').trim();
         var result = mapResult(arr[4]);
-        var amount = n(arr[5]); if(amount<=0) return;
+        var amount = n(arr[5]);
+        if(amount <= 0){ // 0 投入：只有「不投」行才保留
+          if(result !== 'skip') return;
+          amount = 0; result = 'skip';
+        }
         var payout = n(arr[6]);
         // 兼容新旧 CSV：新版含「赔率」列（10 列），旧版 9 列无赔率
         var oddsRaw = arr.length>=10 ? arr[7] : '';
@@ -1632,7 +1649,7 @@
   }
   function davPayload(){
     return JSON.stringify({
-      app:'bet_profit_tracker', version:'1.7',
+      app:'bet_profit_tracker', version:'1.3.2',
       savedAt:new Date().toISOString(), state:state
     });
   }
@@ -1768,161 +1785,6 @@
     if(last === todayStr()) return;
     davBackup(true);
   })();
-  // ================= 投入计算器（二级页面，只读参考，独立存档） =================
-  var CALC_KEY = 'bet_calc_v1';
-  function defaultCalc(){
-    var c = {};
-    PLAN_KEYS.forEach(function(k){ c[k] = { odds:1.9, rows:[] }; });
-    return c;
-  }
-  function loadCalc(){
-    try{
-      var raw = localStorage.getItem(CALC_KEY);
-      if(raw){
-        var c = JSON.parse(raw);
-        if(c){
-          var out = defaultCalc();
-          PLAN_KEYS.forEach(function(k){
-            if(c[k] && c[k].rows){ out[k] = { odds: n(c[k].odds)>0?n(c[k].odds):1.9, rows: c[k].rows }; }
-          });
-          return out;
-        }
-      }
-    }catch(e){}
-    return defaultCalc();
-  }
-  var calc = loadCalc();
-  function saveCalc(){ try{ localStorage.setItem(CALC_KEY, JSON.stringify(calc)); }catch(e){} }
-  function planStats(p){
-    var stakes = p.rows.map(function(r){ return n(r.stake); });
-    var total = stakes.reduce(function(a,b){ return a+b; },0);
-    var last = stakes.length ? stakes[stakes.length-1] : 0;
-    var odds = n(p.odds);
-    var pay = last*odds;
-    return { total:total, pay:pay, profit:pay-total };
-  }
-  function refreshFoot(pk){
-    var st = planStats(calc[pk]);
-    var tEl = el('cp-total-'+pk), pEl = el('cp-profit-'+pk);
-    if(tEl) tEl.textContent = fmt(st.total);
-    if(pEl){ pEl.textContent = fmt(st.profit); pEl.className = 'v '+cls(st.profit); }
-  }
-  function planHTML(pk, p){
-    var meta = PLAN_META[pk], st = planStats(p);
-    var rowsHtml = p.rows.map(function(r,i){
-      return '<div class="cp-tr" data-plan="'+pk+'" data-row="'+i+'">'
-        + '<div class="cp-top"><span class="idx">第 '+(i+1)+' 轮</span>'
-        + '<button type="button" class="mini-btn danger" data-del-row="'+i+'">删</button></div>'
-        + '<input type="number" data-field="stake" min="0" step="0.01" value="'+(r.stake!=null?r.stake:'')+'">'
-        + '</div>';
-    }).join('');
-    var body = p.rows.length ? '<div class="cp-list">'+rowsHtml+'</div>' : '<div class="hint" style="padding:6px 0">暂无轮次，可下方添加，或导入当前轮次注单</div>';
-    return '<div class="calc-plan" data-plan="'+pk+'">'
-      + '<div class="cp-head"><span class="name">'+meta.name+'</span>'
-      + '<span style="display:flex;gap:8px"><button type="button" class="mini-btn" data-import="'+pk+'">导入当前轮次</button>'
-      + '<button type="button" class="mini-btn danger" data-clear="'+pk+'">清空</button></span></div>'
-      + body
-      + '<div class="cp-foot">'
-      + '<div class="pb"><div class="k">总投入</div><div class="v" id="cp-total-'+pk+'">'+fmt(st.total)+'</div></div>'
-      + '<div class="pb"><div class="k">倍率</div><input type="number" data-field="odds" min="1" step="0.01" value="'+(n(p.odds)>0?n(p.odds):'')+'"></div>'
-      + '<div class="pb"><div class="k">预计盈利</div><div class="v '+cls(st.profit)+'" id="cp-profit-'+pk+'">'+fmt(st.profit)+'</div></div>'
-      + '</div>'
-      + '<button type="button" class="btn btn-ghost cp-add" data-add="'+pk+'">＋ 添加一轮</button>'
-      + '</div>';
-  }
-  function renderCalc(){
-    el('calcBody').innerHTML = '<div class="calc-plans">' +
-      PLAN_KEYS.map(function(k){ return planHTML(k, calc[k]); }).join('') + '</div>';
-  }
-  // ===== 二级页面历史栈：系统返回手势/浏览器返回键先关闭计算器，不跳出网页；并恢复主页滚动位置 =====
-  var savedScroll = 0, histPushed = false;
-  function activeOverlay(){
-    if(el('calcPage').classList.contains('show')) return 'calcPage';
-    if(el('ratePage').classList.contains('show')) return 'ratePage';
-    return null;
-  }
-  function showOverlay(id){
-    savedScroll = window.scrollY;
-    el(id).classList.add('show');
-    document.body.classList.add('calc-open');
-    histPushed = false;
-    try{ history.pushState({ov:id}, ''); histPushed = true; }catch(e){ histPushed = false; }
-  }
-  function hideOverlay(id){
-    el(id).classList.remove('show');
-    document.body.classList.remove('calc-open');
-    window.scrollTo(0, savedScroll);
-  }
-  window.addEventListener('popstate', function(){
-    var ov = activeOverlay();
-    if(ov){ histPushed = false; hideOverlay(ov); }
-  });
-  function openCalc(){ renderCalc(); showOverlay('calcPage'); }
-  function closeCalc(){
-    hideOverlay('calcPage');
-    if(histPushed){ histPushed = false; try{ history.back(); }catch(e){} }
-  }
-  el('openCalc').addEventListener('click', openCalc);
-  el('calcBack').addEventListener('click', closeCalc);
-  el('calcClearAll').addEventListener('click', function(){
-    uiConfirm('确定清空单关、二号单、五号单三张表的全部轮次？', function(ok){
-      if(!ok) return;
-      PLAN_KEYS.forEach(function(k){ calc[k].rows = []; });
-      renderCalc(); saveCalc(); toast('已清空全部表');
-    }, { danger:true, okText:'清空' });
-  });
-  el('calcBody').addEventListener('input', function(e){
-    var t = e.target, f = t.dataset.field;
-    if(f === 'stake'){
-      var row = t.closest('[data-row]'); if(!row) return;
-      var p = calc[row.dataset.plan];
-      p.rows[Number(row.dataset.row)].stake = n(t.value);
-      refreshFoot(row.dataset.plan);
-    } else if(f === 'odds'){
-      var block = t.closest('.calc-plan'); if(!block) return;
-      calc[block.dataset.plan].odds = n(t.value);
-      refreshFoot(block.dataset.plan);
-    }
-    saveCalc();
-  });
-  el('calcBody').addEventListener('click', function(e){
-    var add = e.target.closest('[data-add]');
-    if(add){
-      var ap = calc[add.dataset.add];
-      ap.rows.push({ stake:0 }); renderCalc(); saveCalc(); return;
-    }
-    var del = e.target.closest('[data-del-row]');
-    if(del){
-      var block = del.closest('.calc-plan');
-      var pk = block ? block.dataset.plan : null;
-      var ri = Number(del.dataset.delRow);
-      var pname = pk ? PLAN_META[pk].name : '';
-      uiConfirm('确定删除'+pname+'第 '+(ri+1)+' 轮？', function(ok){
-        if(!ok) return;
-        if(pk){ calc[pk].rows.splice(ri,1); renderCalc(); saveCalc(); }
-      }, { danger:true, okText:'删除' });
-      return;
-    }
-    var imp = e.target.closest('[data-import]');
-    if(imp){
-      var pk = imp.dataset.import;
-      var bets = state.plans[pk].current.bets;
-      calc[pk].rows = bets.map(function(b){ return { stake:n(b.amount) }; });
-      renderCalc(); saveCalc();
-      toast(bets.length ? '已导入当前轮次 '+bets.length+' 笔注单' : '当前轮次暂无注单');
-      return;
-    }
-    var cl = e.target.closest('[data-clear]');
-    if(cl){
-      var ck = cl.dataset.clear;
-      uiConfirm('确定清空'+PLAN_META[ck].name+'表的全部轮次？', function(ok){
-        if(!ok) return;
-        calc[ck].rows = [];
-        renderCalc(); saveCalc();
-        toast('已清空'+PLAN_META[ck].name+'表');
-      }, { danger:true, okText:'清空' });
-    }
-  });
   // ================= 回报率计算器（二级页面，只读参考，独立存档；不分方案） =================
   var RATE_KEY = 'bet_rate_v1';
   function defaultRate(){ return { odds:1.9, rows:[] }; }
@@ -1963,10 +1825,8 @@
         + '<span class="rt-v '+pc+'" id="rt-rate-'+i+'">'+pct(rr.rate)+'</span>'
         + '</div></div>';
     }).join('');
-    var body = p.rows.length ? '<div class="cp-list">'+head+rowsHtml+'</div>' : '<div class="hint" style="padding:6px 0">暂无轮次，可下方添加。</div>';
-    return '<div class="calc-plan">'
-      + '<div class="cp-head"><span class="name">回报率测算</span>'
-      + '<button type="button" class="mini-btn danger" data-clear="1">清空</button></div>'
+    var body = p.rows.length ? '<div class="cp-list">'+head+rowsHtml+'</div>' : '<div class="hint" style="padding:6px 0">暂无轮次，可点「＋ 添加一轮」逐轮填写，或用右上角「导入当前轮次」。</div>';
+    return '<div class="calc-plan" style="border:none;padding:0;box-shadow:none">'
       + body
       + '<div class="cp-foot">'
       + '<div class="pb"><div class="k">累计总投入</div><div class="v" id="rt-total">'+fmt(d.total)+'</div></div>'
@@ -1989,13 +1849,40 @@
       if(re){ re.textContent = pct(rr.rate); re.className = 'rt-v '+pc; }
     });
   }
-  function openRate(){ renderRate(); showOverlay('ratePage'); }
-  function closeRate(){
-    hideOverlay('ratePage');
-    if(histPushed){ histPushed = false; try{ history.back(); }catch(e){} }
+  // 导入当前轮次：先选方案，再二次确认
+  function renderImpList(){
+    el('impList').innerHTML = PLAN_KEYS.map(function(k){
+      var bets = (state.plans[k].current.bets || []).filter(function(b){ return n(b.amount) > 0; });
+      var sum = bets.reduce(function(a,b){ return a + n(b.amount); }, 0);
+      var meta = bets.length ? (bets.length + ' 笔 · 合计 ' + fmt(sum) + ' 元') : '当前轮暂无注单';
+      return '<button type="button" class="imp-item" data-imp="'+k+'">'
+        + '<span>'+PLAN_META[k].name+'</span>'
+        + '<span class="imp-meta">'+meta+'</span>'
+        + '</button>';
+    }).join('');
   }
-  el('openRate').addEventListener('click', openRate);
-  el('rateBack').addEventListener('click', closeRate);
+  function openImp(){
+    renderImpList();
+    el('impMask').classList.add('show');
+  }
+  function closeImp(){ el('impMask').classList.remove('show'); }
+  el('rateImport').addEventListener('click', openImp);
+  el('impCancel').addEventListener('click', closeImp);
+  el('impMask').addEventListener('click', function(e){ if(e.target === el('impMask')) closeImp(); });
+  el('impList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-imp]'); if(!b) return;
+    var pk = b.dataset.imp;
+    var bets = (state.plans[pk].current.bets || []).filter(function(x){ return n(x.amount) > 0; });
+    closeImp();
+    if(!bets.length){ uiAlert(PLAN_META[pk].name+'当前轮还没有投注记录'); return; }
+    var sum = bets.reduce(function(a,x){ return a + n(x.amount); }, 0);
+    uiConfirm('导入「'+PLAN_META[pk].name+'」当前轮次？\n共 '+bets.length+' 笔，投入合计 '+fmt(sum)+' 元。\n\n会覆盖回报率表现有轮次（不影响记账记录）。', function(ok){
+      if(!ok) return;
+      rate.rows = bets.map(function(x){ return { stake:n(x.amount) }; });
+      renderRate(); saveRate();
+      toast('已导入 '+PLAN_META[pk].name+' 当前轮次 '+bets.length+' 笔');
+    }, { okText:'导入' });
+  });
   el('rateClearAll').addEventListener('click', function(){
     uiConfirm('确定清空全部轮次？', function(ok){
       if(!ok) return;
