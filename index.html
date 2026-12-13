@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v1.3.2 / 2026-12-13 / 顶部说明默认收起；统计图自定义区间（日按天、月按月）；计算器 Tab 仅保留回报率计算器并直接展开（不再二级页）；回报率支持按方案导入当前轮次（二次确认）；切换 Tab 保留滚动位置；支持金额 0 的未投入记录 -->
+<!-- build: v1.3.3 / 2026-12-13 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -11,6 +11,7 @@
     --green:#16a34a; --red:#dc2626; --blue:#2563eb; --radius:14px;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
   body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
   .wrap{max-width:480px;margin:0 auto;padding:16px 14px 96px}
   h1{font-size:19px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
@@ -170,6 +171,24 @@
   .rg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
   .rg-row .rg-label{font-size:13px;color:var(--sub);flex:0 0 68px}
   .rg-pick{flex:1;max-width:none;height:40px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;font-size:14px;font-weight:600;color:var(--text);cursor:pointer}
+  .dlg.wide{max-width:360px}
+  .pst-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .pst-grid label{font-size:11px;color:var(--sub);margin:0 0 2px;display:block}
+  .pst-grid input{width:100%;height:38px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;font-size:13px}
+  .pst-row{position:relative}
+  .pst-row .pst-del{position:absolute;right:6px;top:2px;background:none;border:none;color:var(--red);font-size:11px;padding:0 2px;cursor:pointer;line-height:1.4}
+  .pst-add{margin-top:10px;width:100%;height:40px;border-radius:10px;border:1px dashed #cbd5e1;background:#fff;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer}
+  #presetMask .dlg{max-height:84vh;display:flex;flex-direction:column}
+  #pstList{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;margin-top:4px}
+  #presetMask .dlg-acts{flex:0 0 auto}
+  .pst-item{padding:11px 0;border-bottom:1px dashed var(--line)}
+  .pst-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pst-item:last-child{border-bottom:none}
+  .pst-main{flex:1;min-width:0}
+  .pst-vals{white-space:normal}
+  .pst-name{font-size:13px;font-weight:700}
+  .pst-vals{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.5;word-break:break-all}
+  .pst-acts{display:flex;gap:6px;flex:0 0 auto}
   .imp-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
   .imp-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8f9fb;cursor:pointer;font-size:14px;font-weight:600;color:var(--text)}
   .imp-item .imp-meta{font-size:12px;color:var(--sub);font-weight:500}
@@ -184,16 +203,34 @@
   .range{display:flex;gap:4px;background:#f1f5f9;border-radius:9px;padding:2px}
   .range button{border:none;background:none;font-weight:600;color:var(--sub);cursor:pointer;padding:5px 7px;font-size:11px;border-radius:7px}
   .range button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .hero-tip{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;line-height:1.6;color:var(--sub)}
+  .hero-tip b{color:var(--text);font-weight:600}
+  .chart{position:relative;overflow:hidden}
   .chart svg{display:block;width:100%;height:auto}
+  .ch-hit{position:absolute;inset:0;touch-action:pan-y}
+  .ch-x{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed #94a3b8;display:none;pointer-events:none}
+  .ch-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px rgba(37,99,235,.4);display:none;pointer-events:none}
+  .ch-tip{position:absolute;background:rgba(15,23,42,.93);color:#fff;border-radius:10px;padding:6px 10px;font-size:11px;line-height:1.5;white-space:nowrap;display:none;pointer-events:none;z-index:5;box-shadow:0 6px 18px rgba(15,23,42,.22);box-sizing:border-box;max-width:calc(100% - 12px)}
+  .ch-tip .t-date{font-size:11px;color:#cbd5e1}
+  .ch-tip .t-val{font-size:14px;font-weight:700;margin-top:1px}
+  .ch-tip .t-val.pos{color:#4ade80}
+  .ch-tip .t-val.neg{color:#f87171}
+  .ch-tip .t-sub{font-size:10.5px;color:#cbd5e1;margin-top:2px}
   .chart-empty{padding:26px 0;text-align:center;font-size:13px;color:var(--sub)}
+  .chart{touch-action:pan-y}
   .chart-note{font-size:11px;color:var(--sub);margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .chart-hint{font-size:10.5px;color:#9aa3ae;margin-top:4px}
   .legend{display:flex;gap:12px;font-size:11px;color:var(--sub);margin-top:6px}
   .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:1px}
   /* ===== 自绘弹窗：不依赖 WebView 的 alert/confirm ===== */
   .dlg-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:9999}
+  /* 层级：普通弹窗 < 预设/区间等业务弹窗 < 日历/月份 < 自绘二次确认 */
+  #presetMask{z-index:10010}
+  #pstMask{z-index:10020}
+  #dlgMask{z-index:10200}
   .dlg-mask.show{display:flex}
   /* 日历/月份面板需浮在自定义区间弹窗之上 */
-  #dateMask,#mpMask{z-index:10060}
+  #dateMask,#mpMask,#pstMask,#impMask{z-index:10060}
   .dlg{background:#fff;border-radius:16px;width:100%;max-width:320px;padding:20px 18px 16px;box-shadow:0 12px 32px rgba(15,23,42,.18);animation:dlgIn .16s ease-out}
   @keyframes dlgIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
   .dlg-msg{font-size:14px;color:var(--text);line-height:1.6;white-space:pre-wrap;word-break:break-word}
@@ -238,7 +275,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>投注盈亏记账 <span class="ver">1.3.2</span></h1>
+  <h1>投注盈亏记账 <span class="ver">1.3.3</span></h1>
   <!-- ============ Tab1 记账 ============ -->
   <div class="tab-pane show" id="tabLedger">
   <!-- 顶部说明（可折叠，仅本页显示） -->
@@ -360,13 +397,14 @@
       <div class="hero-row">
         <div class="hr"><div class="k">今日盈亏</div><div class="v" id="stToday">0.00</div></div>
         <div class="hr"><div class="k">本月盈亏</div><div class="v" id="stMonth">0.00</div></div>
-        <div class="hr"><div class="k">有记录日均</div><div class="v" id="stAvg">0.00</div></div>
+        <div class="hr"><div class="k">结算日均</div><div class="v" id="stAvg">0.00</div></div>
       </div>
       <div class="hero-meta">
         <span>已完成 <b id="roundCount">0</b> 轮</span>
         <span>胜率 <b id="winRate">—</b></span>
         <span>进行中 <b id="activeCount">0</b> 轮</span>
       </div>
+      <div class="hero-tip">今日/本月与两张图只统计<b>已结束轮次</b>（按结束日期归集）；进行中的轮次只计入累计总盈亏</div>
     </div>
     <div class="profit-bar">
       <div class="pb"><div class="k">单关盈利</div><div class="v" id="singleProfit">0.00</div></div>
@@ -387,6 +425,7 @@
       </div>
       <div class="chart" id="dailyChart"></div>
       <div class="chart-note"><span id="dailyNote"></span><span id="dailyPeak"></span></div>
+      <div class="chart-hint">在图上左右滑动可查看每天的具体数值</div>
     </div>
     <div class="card">
       <div class="card-head">
@@ -400,6 +439,7 @@
       </div>
       <div class="chart" id="monthlyChart"></div>
       <div class="chart-note"><span id="monthlyNote"></span><span id="monthlyPeak"></span></div>
+      <div class="chart-hint">在图上左右滑动可查看每个月的具体数值</div>
       <div class="legend"><span><i style="background:#16a34a"></i>盈利月</span><span><i style="background:#dc2626"></i>亏损月</span></div>
     </div>
   </div>
@@ -411,6 +451,7 @@
           <h2 style="margin:0">回报率计算器</h2>
           <div style="display:flex;gap:8px">
             <button type="button" class="mini-btn" id="rateImport">导入当前轮次</button>
+            <button type="button" class="mini-btn" id="pstOpen">预设</button>
             <button type="button" class="mini-btn danger" id="rateClearAll">清空全部</button>
           </div>
         </div>
@@ -594,6 +635,43 @@
     </div>
   </div>
 </div>
+<!-- ===== 预设方案：列表弹窗 ===== -->
+<div class="dlg-mask" id="presetMask" role="dialog" aria-modal="true">
+  <div class="dlg wide">
+    <h3>预设方案</h3>
+    <div class="hint" style="margin:0 0 8px">默认 7 轮，可增删轮次；点「导入」把该预设的投入序列填进回报率表（覆盖现有轮次）。</div>
+    <div id="pstList"></div>
+    <div class="dlg-acts">
+      <button type="button" class="dg" id="pstClose">关闭</button>
+      <button type="button" class="dg" id="pstSaveCur">存为预设</button>
+      <button type="button" class="dg primary" id="pstNew">＋ 新建</button>
+    </div>
+  </div>
+</div>
+<!-- ===== 预设方案：新建/编辑 ===== -->
+<div class="dlg-mask" id="pstMask" role="dialog" aria-modal="true">
+  <div class="dlg wide">
+    <h3 id="pstTitle">新建预设</h3>
+    <div style="display:flex;gap:10px">
+      <div style="flex:2;min-width:0">
+        <label>预设名称</label>
+        <input type="text" id="pstName" maxlength="12" placeholder="如 每日100">
+      </div>
+      <div style="flex:1;min-width:0">
+        <label>倍率</label>
+        <input type="number" id="pstOdds" min="0" step="0.01" inputmode="decimal" placeholder="如 1.9">
+      </div>
+    </div>
+    <label style="margin-top:12px">各轮投入（元，填 0 = 该轮不投）</label>
+    <div class="pst-grid" id="pstRows"></div>
+    <button type="button" class="pst-add" id="pstAddRow">＋ 添加一轮</button>
+    <div class="hint" id="pstTotal" style="margin-top:10px">合计 0.00 元</div>
+    <div class="dlg-acts">
+      <button type="button" class="dg" id="pstCancel">取消</button>
+      <button type="button" class="dg primary" id="pstSave">保存</button>
+    </div>
+  </div>
+</div>
 <!-- ===== 回报率计算器：导入当前轮次，选择方案 ===== -->
 <div class="dlg-mask" id="impMask" role="dialog" aria-modal="true">
   <div class="dlg">
@@ -624,6 +702,15 @@
     if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return todayStr();
     return y+'-'+pad(mo)+'-'+pad(d);
   }
+  // 只做格式归一（2026/12/13、2026.12.13、2026年12月13日 → 2026-12-13），非法值原样保留
+  function fixDate(s){
+    s = String(s||'').trim();
+    var m = s.match(/^(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
+    if(!m) return s;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if(mo < 1 || mo > 12 || d < 1 || d > 31) return s;
+    return y + '-' + pad(mo) + '-' + pad(d);
+  }
   function freshPlan(){ return { current:{bets:[]}, rounds:[] }; }
   function freshPlans(){ var p = {}; PLAN_KEYS.forEach(function(k){ p[k] = freshPlan(); }); return p; }
   function freshHist(){ var h = {}; PLAN_KEYS.forEach(function(k){ h[k] = false; }); return h; }
@@ -639,14 +726,28 @@
     });
     return out;
   }
+  function fixBetsDate(pl){
+    PLAN_KEYS.forEach(function(k){
+      var p = pl[k]; if(!p) return;
+      var list = [];
+      (p.rounds||[]).forEach(function(r){ (r.bets||[]).forEach(function(b){ list.push(b); }); });
+      ((p.current && p.current.bets) || []).forEach(function(b){ list.push(b); });
+      list.forEach(function(b){
+        var d = fixDate(b.date);
+        if(d !== b.date){ b.date = d; }
+        if(b.date && !b.weekday && /^\d{4}-\d{2}-\d{2}$/.test(b.date)) b.weekday = weekdayOf(b.date);
+      });
+    });
+    return pl;
+  }
   function load(){
     try{
       var raw = localStorage.getItem(LS_KEY);
       if(raw){
         var s = JSON.parse(raw);
-        if(s && s.plans){ return { plans: normalizePlans(s.plans) }; }
+        if(s && s.plans){ return { plans: fixBetsDate(normalizePlans(s.plans)) }; }
         if(s && s.current){
-          return { plans: normalizePlans({ single:{ current:s.current, rounds:s.rounds||[] } }) };
+          return { plans: fixBetsDate(normalizePlans({ single:{ current:s.current, rounds:s.rounds||[] } })) };
         }
       }
     }catch(e){}
@@ -812,22 +913,66 @@
   }
   function dateKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function profitMap(){
-    var day = {}, mon = {}, days = 0, total = 0;
+    var day = {}, mon = {}, dayInfo = {}, monInfo = {}, days = 0, total = 0;
+    function addTo(bucket, key, cin, cout, v){
+      if(!bucket[key]) bucket[key] = { cin:0, cout:0, cnt:0, v:0 };
+      bucket[key].cin += cin; bucket[key].cout += cout; bucket[key].cnt += 1; bucket[key].v += v;
+      return bucket[key].v;
+    }
     allBetsArr().forEach(function(b){
       if(n(b.amount) <= 0) return; // 「不投」记录不计入日/月统计
-      var v = profit([b]);
+      var cin = n(b.amount), cout = (b.result==='win' ? n(b.payout) : 0);
+      var v = cout - cin;
       total += v;
       var dk = String(b.date||'').slice(0,10);
       if(!dk) return;
       if(day[dk] === undefined){ day[dk] = 0; days++; }
-      day[dk] += v;
+      day[dk] = addTo(dayInfo, dk, cin, cout, v);
       var mk = dk.slice(0,7);
       if(mon[mk] === undefined) mon[mk] = 0;
-      mon[mk] += v;
+      mon[mk] = addTo(monInfo, mk, cin, cout, v);
     });
-    return { day:day, mon:mon, days:days, total:total };
+    return { day:day, mon:mon, days:days, total:total, dayInfo:dayInfo, monInfo:monInfo };
   }
-  function dailySeries(cfg, dayMap){
+  // 按「轮次结束日期」归集收益：当天没有结束的轮次就不产生收益
+  function settleMap(){
+    var day = {}, mon = {}, dayInfo = {}, monInfo = {}, days = 0, total = 0;
+    function addTo(bucket, key, cin, cout, cnt, v){
+      if(!bucket[key]) bucket[key] = { cin:0, cout:0, cnt:0, v:0 };
+      var b = bucket[key];
+      b.cin += cin; b.cout += cout; b.cnt += cnt; b.v += v;
+      return b;
+    }
+    PLAN_KEYS.forEach(function(k){
+      var p = state.plans[k];
+      (p.rounds || []).forEach(function(r){
+        var dk = String(r.closedAt || '').slice(0,10);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(dk)){
+          var bets = r.bets || [];
+          dk = bets.length ? normDate(bets[bets.length-1].date) : '';
+        }
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+        var cin = 0, cout = 0, cnt = 0;
+        (r.bets || []).forEach(function(b){
+          var a = n(b.amount);
+          if(a <= 0) return;               // 未投入记录不参与
+          cin += a;
+          if(b.result === 'win') cout += n(b.payout);
+          cnt++;
+        });
+        var v = cout - cin;
+        if(!dayInfo[dk]) days++;
+        total += v;
+        addTo(dayInfo, dk, cin, cout, cnt, v);
+        addTo(monInfo, dk.slice(0,7), cin, cout, cnt, v);
+        day[dk] = dayInfo[dk].v;
+        mon[dk.slice(0,7)] = monInfo[dk.slice(0,7)].v;
+      });
+    });
+    return { day:day, mon:mon, days:days, total:total, dayInfo:dayInfo, monInfo:monInfo };
+  }
+  function dailySeries(cfg, dayMap, info){
+    info = info || {};
     var arr = [], now = new Date(), i, k, d;
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var startD = null, endD = today, span = 0, mode = cfg ? cfg.mode : 30;
@@ -850,14 +995,17 @@
     }
     if(span > 180){ // 跨度太长按周汇总，避免点过密
       for(i=0;i<span;i+=7){
-        var sum = 0, lbl = '';
+        var sum = 0, lbl = '', cIn = 0, cOut = 0, cNt = 0, endLbl = '';
         for(var j=i;j<Math.min(i+7,span);j++){
           d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate()+j);
           k = dateKey(d);
           sum += dayMap[k]||0;
+          var di = info[k];
+          if(di){ cIn += di.cin; cOut += di.cout; cNt += di.cnt; }
           if(j === i) lbl = (d.getMonth()+1)+'/'+d.getDate();
+          endLbl = (d.getMonth()+1)+'/'+d.getDate();
         }
-        arr.push({ v:sum, label:lbl });
+        arr.push({ v:sum, label:lbl, full:lbl+'~'+endLbl, cin:cIn, cout:cOut, cnt:cNt });
       }
       arr.agg = true;
       return arr;
@@ -865,11 +1013,14 @@
     for(i=0;i<span;i++){
       d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate()+i);
       k = dateKey(d);
-      arr.push({ v: dayMap[k]||0, label:(d.getMonth()+1)+'/'+d.getDate() });
+      var inf = info[k] || { cin:0, cout:0, cnt:0 };
+      arr.push({ v: dayMap[k]||0, label:(d.getMonth()+1)+'/'+d.getDate(),
+        full: k + ' ' + (WD[d.getDay()]||''), cin:inf.cin, cout:inf.cout, cnt:inf.cnt });
     }
     return arr;
   }
-  function monthlySeries(cfg, monMap){
+  function monthlySeries(cfg, monMap, info){
+    info = info || {};
     var arr = [], now = new Date(), i, d, k;
     var mode = cfg ? cfg.mode : 6;
     var yE = now.getFullYear(), mE = now.getMonth()+1, cnt = 0;
@@ -894,7 +1045,9 @@
     for(i=cnt-1;i>=0;i--){
       d = new Date(yE, mE-1-i, 1);
       k = d.getFullYear()+'-'+pad(d.getMonth()+1);
-      arr.push({ v: monMap[k]||0, label:String(d.getMonth()+1), full:(d.getFullYear()+'年'+(d.getMonth()+1)+'月') });
+      var mi = info[k] || { cin:0, cout:0, cnt:0 };
+      arr.push({ v: monMap[k]||0, label:String(d.getMonth()+1), full:(d.getFullYear()+'年'+(d.getMonth()+1)+'月'),
+        cin:mi.cin, cout:mi.cout, cnt:mi.cnt });
     }
     return arr;
   }
@@ -939,6 +1092,81 @@
     });
     return s;
   }
+  var geoLast = null;
+  // ============ 图表滑动读数：纵向指示线 + 数值气泡（触摸/鼠标都支持） ============
+  function attachChartInteract(host, kind, data, geo){
+    if(!host || !geo || !data || !data.length) return;
+    var old = host.querySelector('.ch-hit');
+    if(old) old.parentNode.removeChild(old);
+    var hit = document.createElement('div'); hit.className = 'ch-hit';
+    var xline = document.createElement('div'); xline.className = 'ch-x';
+    var dot = document.createElement('div'); dot.className = 'ch-dot';
+    var tip = document.createElement('div'); tip.className = 'ch-tip';
+    hit.appendChild(xline); hit.appendChild(dot); hit.appendChild(tip);
+    host.appendChild(hit);
+    var W = geo.W, pl = geo.pl, pr = geo.pr, H = geo.H;
+    var iw = W - pl - pr, n = data.length;
+    var slot = iw / n, step = n > 1 ? iw/(n-1) : 0;
+    var hideTimer = null;
+    function show(clientX){
+      var rect = host.getBoundingClientRect();
+      if(!rect.width) return;
+      var vx = (clientX - rect.left) / rect.width * W;
+      var idx = kind === 'line' ? Math.round((vx - pl) / (step || 1)) : Math.floor((vx - pl) / slot);
+      if(idx < 0) idx = 0; if(idx > n-1) idx = n-1;
+      var d = data[idx];
+      var x = kind === 'line' ? pl + idx*step : pl + slot*idx + slot/2;
+      var leftPct = x / W * 100;
+      xline.style.left = leftPct + '%'; xline.style.display = 'block';
+      if(kind === 'line'){
+        dot.style.left = leftPct + '%';
+        dot.style.top = (geo.Y(d.v) / H * 100) + '%';
+        dot.style.display = 'block';
+      } else {
+        dot.style.display = 'none';
+      }
+      tip.innerHTML = '<div class="t-date">' + (d.full || d.label) + '</div>'
+        + '<div class="t-val ' + cls(d.v) + '">' + (d.v > 0 ? '+' : '') + fmt(d.v) + '</div>'
+        + '<div class="t-sub">' + ((d.cnt||0) ? ('投 ' + fmt(d.cin||0) + ' · 收 ' + fmt(d.cout||0) + ' · ' + d.cnt + ' 笔') : '当天无记录') + '</div>';
+      tip.style.display = 'block';
+      var hostW = rect.width, px = leftPct / 100 * hostW;
+      function placeTip(){
+        var tipW = tip.offsetWidth || 150, tipH = tip.offsetHeight || 52;
+        var lx = px - tipW / 2;
+        lx = Math.min(Math.max(lx, 2), Math.max(2, hostW - tipW - 2));
+        tip.style.left = lx + 'px';
+        var py = kind === 'line' ? (geo.Y(d.v) / H * rect.height) : 10;
+        var top = py - tipH - 12;
+        if(top < 2) top = Math.min(py + 14, rect.height - tipH - 2);
+        tip.style.top = top + 'px';
+      }
+      placeTip();
+      requestAnimationFrame(placeTip); // 首帧宽度可能未定，下一帧再夹一次
+      clearTimeout(hideTimer);
+    }
+    function hide(delay){
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function(){
+        xline.style.display = 'none'; dot.style.display = 'none'; tip.style.display = 'none';
+      }, delay || 0);
+    }
+    var dragging = false;
+    hit.addEventListener('pointerdown', function(e){ dragging = true; show(e.clientX); });
+    hit.addEventListener('pointermove', function(e){
+      if(dragging || e.pointerType === 'mouse' || e.pointerType === 'pen') show(e.clientX);
+    });
+    hit.addEventListener('pointerup', function(){ dragging = false; hide(0); });
+    hit.addEventListener('pointercancel', function(){ dragging = false; hide(0); });
+    hit.addEventListener('pointerleave', function(e){ if(!dragging && e.pointerType === 'mouse') hide(0); });
+    // 兼容不支持 Pointer Events 的老 WebView
+    if(!window.PointerEvent){
+      hit.addEventListener('touchstart', function(e){ show(e.touches[0].clientX); }, { passive:true });
+      hit.addEventListener('touchmove', function(e){ show(e.touches[0].clientX); }, { passive:true });
+      hit.addEventListener('touchend', function(){ hide(0); });
+      hit.addEventListener('mousemove', function(e){ show(e.clientX); });
+      hit.addEventListener('mouseleave', function(){ hide(0); });
+    }
+  }
   function svgLine(data){
     var W = 340, H = 186, pl = 38, pr = 10, pt = 12, pb = 22;
     var iw = W-pl-pr, ih = H-pt-pb;
@@ -950,6 +1178,7 @@
     });
     var s = gridOf(sc, W, pl, pr, Y);
     var y0 = Y(0);
+    geoLast = { W:W, H:H, pl:pl, pr:pr, pt:pt, pb:pb, Y:Y };
     s += '<line x1="'+pl+'" y1="'+y0.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y0.toFixed(1)+'" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>';
     // 面积
     if(n > 1){
@@ -982,10 +1211,13 @@
     function Y(v){ return pt + ih*(sc.max-v)/(sc.max-sc.min); }
     var s = gridOf(sc, W, pl, pr, Y);
     var y0 = Y(0);
+    geoLast = { W:W, H:H, pl:pl, pr:pr, pt:pt, pb:pb, Y:Y };
     s += '<line x1="'+pl+'" y1="'+y0.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y0.toFixed(1)+'" stroke="#cbd5e1" stroke-width="1"/>';
     var n = data.length, slot = iw/n, bw = Math.min(26, slot*0.58);
+    var bpts = [];
     data.forEach(function(d,i){
       var cx = pl + slot*i + slot/2;
+      bpts.push({ x:cx, y:Y(d.v), v:d.v, label:d.label, full:d.full || (d.label+'月'), slot:slot });
       var y = Y(d.v), top = Math.min(y, y0), hgt = Math.abs(y-y0);
       var c = d.v>0 ? '#16a34a' : (d.v<0 ? '#dc2626' : '#cbd5e1');
       if(hgt < 1){ hgt = 1; top = y0-0.5; }
@@ -999,11 +1231,12 @@
     return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
   }
   function renderStats(){
-    var pm = profitMap();
+    var pm = profitMap();      // 累计总盈亏：含进行中
+    var sm = settleMap();      // 图表与今日/本月：只算已结束轮次
     var today = dateKey(new Date());
     var mk = today.slice(0,7);
-    var todayV = pm.day[today] || 0, monthV = pm.mon[mk] || 0;
-    var avg = pm.days ? pm.total/pm.days : 0;
+    var todayV = sm.day[today] || 0, monthV = sm.mon[mk] || 0;
+    var avg = sm.days ? sm.total/sm.days : 0;
     setText('totalProfit', fmt(pm.total), cls(pm.total));
     setText('stTotal', fmt(pm.total), cls(pm.total));
     setText('stToday', fmt(todayV), cls(todayV));
@@ -1019,13 +1252,18 @@
       b.classList.toggle('on', v === ui.chart.monthly.mode);
     });
     // 每日
-    var ds = dailySeries(ui.chart.daily, pm.day);
+    var ds = dailySeries(ui.chart.daily, sm.day, sm.dayInfo);
     var sum = ds.reduce(function(a,b){ return a+b.v; }, 0);
     var best = ds.length ? Math.max.apply(null, ds.map(function(d){return d.v;})) : 0;
     var worst = ds.length ? Math.min.apply(null, ds.map(function(d){return d.v;})) : 0;
-    var anyRec = allBetsArr().length > 0;
-    el('dailyChart').innerHTML = pm.days ? svgLine(ds)
-      : '<div class="chart-empty">'+(anyRec ? '目前只有「不投」记录，不计入收益曲线' : '还没有记录，记一笔后自动生成曲线')+'</div>';
+    var anyRec = sm.days > 0 || allBetsArr().length > 0;
+    if(sm.days){
+      var lineHtml = svgLine(ds), lineGeo = geoLast;
+      el('dailyChart').innerHTML = lineHtml;
+      attachChartInteract(el('dailyChart'), 'line', ds, lineGeo);
+    } else {
+      el('dailyChart').innerHTML = '<div class="chart-empty">'+(allBetsArr().length ? '还没有已结束的轮次，结束一轮后才会产生收益曲线' : '还没有记录，记一笔后自动生成曲线')+'</div>';
+    }
     var dcfg = ui.chart.daily, dnote;
     if(dcfg.mode === 'custom'){
       dnote = dcfg.from + ' ~ ' + dcfg.to;
@@ -1038,7 +1276,7 @@
     el('dailyNote').textContent = dnote + ' · 合计 ' + fmt(sum);
     el('dailyPeak').textContent = (ds.agg ? '单周最高 ' : '单日最高 ') + fmt(best) + ' · 最低 ' + fmt(worst);
     // 月度
-    var ms = monthlySeries(ui.chart.monthly, pm.mon);
+    var ms = monthlySeries(ui.chart.monthly, sm.mon, sm.monInfo);
     var mcfg = ui.chart.monthly, mnote;
     if(mcfg.mode === 'custom'){
       mnote = mcfg.from + ' ~ ' + mcfg.to;
@@ -1050,8 +1288,13 @@
     var msum = ms.reduce(function(a,b){ return a+b.v; }, 0);
     var mbest = ms.length ? Math.max.apply(null, ms.map(function(d){return d.v;})) : 0;
     var mworst = ms.length ? Math.min.apply(null, ms.map(function(d){return d.v;})) : 0;
-    el('monthlyChart').innerHTML = pm.days ? svgBar(ms)
-      : '<div class="chart-empty">'+(anyRec ? '目前只有「不投」记录，不计入月度统计' : '还没有记录，记一笔后自动生成月度统计')+'</div>';
+    if(sm.days){
+      var barHtml = svgBar(ms), barGeo = geoLast;
+      el('monthlyChart').innerHTML = barHtml;
+      attachChartInteract(el('monthlyChart'), 'bar', ms, barGeo);
+    } else {
+      el('monthlyChart').innerHTML = '<div class="chart-empty">'+(allBetsArr().length ? '还没有已结束的轮次，结束一轮后才会产生月度统计' : '还没有记录，记一笔后自动生成月度统计')+'</div>';
+    }
     el('monthlyNote').textContent = mnote + ' · 合计 ' + fmt(msum);
     el('monthlyPeak').textContent = '最高 ' + fmt(mbest) + ' · 最低 ' + fmt(mworst);
   }
@@ -1155,7 +1398,7 @@
       b.classList.toggle('on', b.dataset.tab === name);
     });
     if(name === 'stats') renderStats();
-    if(name === 'calc') renderRate();
+    if(name === 'calc'){ renderRate(); renderPresets(); }
     if(name === 'more' && !menuOpen){
       menuOpen = true;
       el('menuBody').classList.add('open');
@@ -1518,7 +1761,8 @@
         var arr = parseCSVLine(line);
         if(idx===0 && /方案|日期/.test(arr[0]||'')) return;
         var pk = mapPlan(arr[0]); if(!pk) return;
-        var date = (arr[1]||'').trim(); if(!date) return;
+        var date = fixDate((arr[1]||'').trim());
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
         var weekday = (arr[2]||'').trim() || weekdayOf(date);
         var time = (arr[3]||'').trim();
         var result = mapResult(arr[4]);
@@ -1649,7 +1893,7 @@
   }
   function davPayload(){
     return JSON.stringify({
-      app:'bet_profit_tracker', version:'1.3.2',
+      app:'bet_profit_tracker', version:'1.3.3',
       savedAt:new Date().toISOString(), state:state
     });
   }
@@ -1849,6 +2093,156 @@
       if(re){ re.textContent = pct(rr.rate); re.className = 'rt-v '+pc; }
     });
   }
+  // ================= 预设方案（7 轮为基准，独立存档） =================
+  var PST_KEY = 'bet_rate_presets_v1';
+  function loadPresets(){
+    try{
+      var raw = localStorage.getItem(PST_KEY);
+      if(raw){
+        var a = JSON.parse(raw);
+        if(a && a.length != null){
+          return a.map(function(p, i){
+            var st = (p.stakes || []).slice(0, 12).map(function(v){ return Math.max(0, n(v)); });
+            if(!st.length) st = [0];
+            return { id: p.id || ('p' + i + '_' + Date.now()), name: p.name || '未命名', odds: n(p.odds) > 0 ? n(p.odds) : 0, stakes: st };
+          });
+        }
+      }
+    }catch(e){}
+    return [];
+  }
+  var presets = loadPresets();
+  function savePresets(){ try{ localStorage.setItem(PST_KEY, JSON.stringify(presets)); }catch(e){} }
+  function renderPresets(){
+    var host = el('pstList'); if(!host) return;
+    if(!presets.length){
+      host.innerHTML = '<div class="hint" style="margin:8px 0 0">还没有预设，点下方「＋ 新建」添加，例如 10 / 20 / 40 / 80 / 160 / 320 / 640；也可点「存为预设」把当前回报率表直接存下来。</div>';
+      return;
+    }
+    function numTxt(v){ return (v % 1 === 0) ? String(Math.round(v)) : fmt(v); }
+    host.innerHTML = presets.map(function(p){
+      var sum = p.stakes.reduce(function(a,b){ return a+b; }, 0);
+      return '<div class="pst-item" data-pst="'+p.id+'">'
+        + '<div class="pst-top"><div class="pst-name">'+esc(p.name)+'</div>'
+        + '<div class="pst-acts">'
+        + '<button type="button" class="mini-btn" data-pst-imp="'+p.id+'">导入</button>'
+        + '<button type="button" class="mini-btn" data-pst-edit="'+p.id+'">编辑</button>'
+        + '<button type="button" class="mini-btn danger" data-pst-del="'+p.id+'">删</button>'
+        + '</div></div>'
+        + '<div class="pst-vals">'+(n(p.odds) > 0 ? ('倍率 '+Number(p.odds).toFixed(2)+' · ') : '')+p.stakes.map(numTxt).join(' / ')+'  ·  '+p.stakes.length+' 轮 · 合计 '+fmt(sum)+' 元</div>'
+        + '</div>';
+    }).join('');
+  }
+  var pstEditing = null;
+  var pstVals = [];
+  function readPstInputs(){
+    var out = [];
+    el('pstRows').querySelectorAll('[data-pst-row]').forEach(function(x){ out.push(Math.max(0, n(x.value))); });
+    if(out.length) pstVals = out;
+  }
+  function pstSum(){ return pstVals.reduce(function(a,b){ return a+b; }, 0); }
+  function pstTotalText(){ el('pstTotal').textContent = '合计 ' + fmt(pstSum()) + ' 元（共 ' + pstVals.length + ' 轮）'; }
+  function renderPstRows(vals){
+    pstVals = vals.slice();
+    el('pstRows').innerHTML = pstVals.map(function(v, i){
+      return '<div class="pst-row"><label>第 '+(i+1)+' 轮</label>'
+        + (pstVals.length > 1 ? '<button type="button" class="pst-del" data-pst-del-row="'+i+'">删</button>' : '')
+        + '<input type="number" min="0" step="0.01" inputmode="decimal" data-pst-row="'+i+'" value="'+(v ? v : '')+'"></div>';
+    }).join('');
+    pstTotalText();
+  }
+  function openPstWith(id, initVals){
+    var p = null;
+    if(id){ presets.forEach(function(x){ if(x.id === id) p = x; }); }
+    pstEditing = id || null;
+    el('pstTitle').textContent = p ? '编辑预设' : '新建预设';
+    el('pstName').value = p ? p.name : '';
+    el('pstOdds').value = (p && n(p.odds) > 0) ? p.odds : '';
+    renderPstRows(p ? p.stakes.slice() : (initVals && initVals.length ? initVals : [0,0,0,0,0,0,0]));
+    el('pstMask').classList.add('show');
+  }
+  function openPst(id){ openPstWith(id, null); }
+  function closePst(){ el('pstMask').classList.remove('show'); pstEditing = null; }
+  function openPresetList(){ renderPresets(); el('presetMask').classList.add('show'); }
+  function closePresetList(){ el('presetMask').classList.remove('show'); }
+  el('pstOpen').addEventListener('click', openPresetList);
+  el('pstClose').addEventListener('click', closePresetList);
+  el('presetMask').addEventListener('click', function(e){ if(e.target === el('presetMask')) closePresetList(); });
+  el('pstSaveCur').addEventListener('click', function(){
+    // 用当前回报率表的投入序列新建一条预设（不足 7 轮补 0）
+    var vals = rate.rows.map(function(r){ return Math.max(0, n(r.stake)); });
+    if(!vals.some(function(v){ return v > 0; })){ uiAlert('回报率表还没有投入数据，先填写或导入再存为预设'); return; }
+    closePresetList();
+    openPstWith(null, vals);
+    if(n(rate.odds) > 0) el('pstOdds').value = n(rate.odds);
+  });
+  el('pstNew').addEventListener('click', function(){ openPst(null); });
+  el('pstCancel').addEventListener('click', closePst);
+  el('pstMask').addEventListener('click', function(e){ if(e.target === el('pstMask')) closePst(); });
+  el('pstRows').addEventListener('input', function(){ readPstInputs(); pstTotalText(); });
+  el('pstAddRow').addEventListener('click', function(){
+    readPstInputs();
+    if(pstVals.length >= 12){ toast('最多 12 轮'); return; }
+    pstVals.push(0);
+    renderPstRows(pstVals);
+    var ins = el('pstRows').querySelectorAll('[data-pst-row]');
+    if(ins.length) ins[ins.length-1].focus();
+  });
+  el('pstRows').addEventListener('click', function(e){
+    var d = e.target.closest('[data-pst-del-row]');
+    if(!d) return;
+    readPstInputs();
+    if(pstVals.length <= 1){ uiAlert('至少保留 1 轮'); return; }
+    pstVals.splice(Number(d.dataset.pstDelRow), 1);
+    renderPstRows(pstVals);
+  });
+  el('pstSave').addEventListener('click', function(){
+    var name = el('pstName').value.trim() || '未命名';
+    readPstInputs();
+    var vals = pstVals.slice();
+    if(!vals.length){ uiAlert('至少填写一轮投入'); return; }
+    if(!vals.some(function(v){ return v > 0; })){ uiAlert('至少填写一轮大于 0 的投入'); return; }
+    var odds = n(el('pstOdds').value);
+    if(pstEditing){
+      presets.forEach(function(p){ if(p.id === pstEditing){ p.name = name; p.odds = odds; p.stakes = vals; } });
+      toast('已保存预设');
+    } else {
+      presets.push({ id:'p' + Date.now(), name:name, odds:odds, stakes:vals });
+      toast('已新建预设');
+    }
+    savePresets(); renderPresets(); closePst();
+  });
+  el('pstList').addEventListener('click', function(e){
+    var del = e.target.closest('[data-pst-del]');
+    if(del){
+      var id = del.dataset.pstDel;
+      var nm = '';
+      presets.forEach(function(p){ if(p.id === id) nm = p.name; });
+      uiConfirm('确定删除预设「'+nm+'」？', function(ok){
+        if(!ok) return;
+        presets = presets.filter(function(p){ return p.id !== id; });
+        savePresets(); renderPresets(); toast('已删除预设');
+      }, { danger:true, okText:'删除' });
+      return;
+    }
+    var ed = e.target.closest('[data-pst-edit]');
+    if(ed){ openPst(ed.dataset.pstEdit); return; }
+    var im = e.target.closest('[data-pst-imp]');
+    if(im){
+      var pid = im.dataset.pstImp, pp = null;
+      presets.forEach(function(p){ if(p.id === pid) pp = p; });
+      if(!pp) return;
+      var sum = pp.stakes.reduce(function(a,b){ return a+b; }, 0);
+      var oddsTxt = n(pp.odds) > 0 ? ('倍率 '+Number(pp.odds).toFixed(2)+'，') : '';
+      uiConfirm('把预设「'+pp.name+'」导入回报率表？\n'+oddsTxt+'共 '+pp.stakes.length+' 轮，投入合计 '+fmt(sum)+' 元。\n\n会覆盖回报率表现有轮次（不影响记账记录）。', function(ok){
+        if(!ok) return;
+        rate.rows = pp.stakes.map(function(v){ return { stake:v }; });
+        if(n(pp.odds) > 0) rate.odds = n(pp.odds);
+        renderRate(); saveRate();
+        toast('已导入预设「'+pp.name+'」');
+      }, { okText:'导入' });
+    }
+  });
   // 导入当前轮次：先选方案，再二次确认
   function renderImpList(){
     el('impList').innerHTML = PLAN_KEYS.map(function(k){
@@ -1926,6 +2320,7 @@
     }
   });
   render();
+  renderPresets();
 })();
 </script>
 </body>
