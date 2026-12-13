@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v1.3.3 / 2026-12-13 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
+<!-- build: v1.3.5 版本号按用户要求改回 1.3.5；教程去掉“不需要谷歌账号”字样；v1.5.3 刷新时只对没比分/缺半场且非历史的场次查 API，完赛齐全与历史不查；额度用尽点刷新弹窗提醒并只刷默认源；v1.5.2 「换一场」列出 API 赛程（选中后记住队名对照）；自动刷新只用默认源、手动刷新/新粘贴才查 API；单场半全场/总进球/比分归入单关；输入源标注（默认/API/手动）；v1.5.1 组按开球时间倒序（组内取更早一场为基准）；卡片标注数据源（默认/API），手动比分不标；完赛缺半场自动用已有值或 API 回补；教程改为说明 QQ/163/Gmail 邮箱均可注册；v1.5.0 新增 API-Football 第二数据源（更多页填 Key，本机保存，不写进源码）+ Key 获取教程；中文队名自动映射 + 未匹配可手填；完赛比分本地存档、断线保留最后比分；v1.4.0 完赛比分本地存档（源里移除后不再变未匹配）/ 找不到时保留上次快照并标“已断线” / 点比分可直接改半场+全场 / 顶部提示精简 / v1.3.9 / 2026-12-14 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；实况每次粘贴单独成一轮（不与其他轮混并），今天+昨天的场次留在大卡片并按开赛时间倒序，昨天以前归历史、保留 7 天；显示半场/全场与让球条件；30 秒自动刷新、可手动换场；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -181,6 +181,64 @@
   #presetMask .dlg{max-height:84vh;display:flex;flex-direction:column}
   #pstList{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;margin-top:4px}
   #presetMask .dlg-acts{flex:0 0 auto}
+  /* ===== 实况 ===== */
+  .lv-addrow{display:flex;flex-direction:column;gap:8px}
+  .lv-addrow textarea{width:100%;box-sizing:border-box;min-height:76px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.55;font-family:inherit;background:#f8f9fb;color:var(--text);resize:none}
+  .lv-addrow textarea:focus{outline:none;border-color:var(--blue);background:#fff}
+  .lv-addbar{display:flex;align-items:center;gap:8px}
+  .lv-addbar .tip{flex:1;font-size:11px;color:var(--sub);min-width:0}
+  .lv-addbar .mini-btn{flex:0 0 auto}
+  .lv-play{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+  .lv-play i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:6px;background:#eef4ff;color:var(--blue)}
+  .lv-play i.g{background:#f4f5f7;color:var(--sub)}
+  .lv-play i.hc{background:#fff7ed;color:#b45309}
+  .lv-hist-g{border:1px solid var(--line);border-radius:10px;padding:8px 10px 4px;margin-top:8px;background:#fff}
+  .lv-hist-ghead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);padding-bottom:4px;border-bottom:1px dashed var(--line)}
+  .lv-hist-ghead b{font-size:12px;color:var(--text)}
+  .lv-hist-ghead button{margin-left:auto;background:none;border:none;color:var(--red);font-size:11px;padding:2px 4px;cursor:pointer}
+  .lv-group{border:1px solid var(--line);border-radius:12px;padding:10px 12px 4px;margin-top:10px;background:#fcfcfd}
+  .lv-ghead{display:flex;align-items:center;gap:8px;padding-bottom:2px}
+  .lv-ghead b{font-size:13px;font-weight:700;color:var(--text)}
+  .lv-ghead span{font-size:11px;color:var(--sub)}
+  .lv-ghead button{margin-left:auto;background:none;border:none;color:var(--sub);font-size:11px;padding:2px 4px;cursor:pointer}
+  .lv-group .lv-item{border-bottom:1px dashed var(--line)}
+  .lv-group .lv-item:last-child{border-bottom:none}
+  .lv-hist{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+  .lv-hist-head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);cursor:pointer;padding:4px 0}
+  .lv-hist-head button{margin-left:auto;background:none;border:none;color:var(--red);font-size:11px;padding:2px 4px;cursor:pointer}
+  .lv-hist-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px dashed var(--line)}
+  .lv-hist-row .h{flex:0 0 auto;color:var(--sub);font-size:11px}
+  .lv-hist-row .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lv-hist-row .s{flex:0 0 auto;color:var(--sub);font-size:11px}
+  .lv-hist-row button{flex:0 0 auto;background:none;border:none;color:var(--sub);font-size:11px;padding:2px 2px;cursor:pointer}
+  .lv-item{padding:11px 0;border-bottom:1px dashed var(--line)}
+  .lv-item:last-child{border-bottom:none}
+  .lv-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .lv-num{font-size:11px;font-weight:700;color:var(--blue);background:#eef4ff;border-radius:6px;padding:1px 6px}
+  .lv-time{font-size:11px;color:var(--sub)}
+  .lv-st{margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f3f7;color:var(--sub)}
+  .lv-st.live{background:#fff1f1;color:var(--red)}
+  .lv-st.stale{color:#6b7280;background:#f1f2f6}
+  .lv-st.done{background:#eef7f0;color:var(--green)}
+  .lv-score{display:flex;align-items:center;gap:10px}
+  .lv-score .t{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lv-score .t.r{text-align:right}
+  .lv-score .sc{flex:0 0 auto;font-size:19px;font-weight:800;letter-spacing:.5px;color:var(--text);font-variant-numeric:tabular-nums;cursor:pointer;border-bottom:1px dashed rgba(31,35,41,.22);padding-bottom:1px}
+  .lv-score .sc.live{color:var(--red)}
+  .lv-foot{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--sub)}
+  .lv-foot .btns{margin-left:auto;display:flex;gap:6px}
+  .lv-foot button{background:none;border:none;color:var(--sub);font-size:11px;padding:2px 4px;cursor:pointer}
+  .lv-foot button.danger{color:var(--red)}
+  #lvPickMask .dlg{max-height:84vh;display:flex;flex-direction:column}
+  #lvPickList{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;margin-top:8px}
+  .lv-pick{padding:9px 2px;border-bottom:1px solid var(--line);font-size:12px;cursor:pointer}
+  .lv-pick:active{background:#f4f6fa}
+  .lv-man{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+  .lv-man{flex-wrap:wrap}
+  .lv-man input{width:46px;height:34px;text-align:center;font-size:14px;padding:0;border:1px solid var(--line);border-radius:8px;background:#f8f9fb}
+  .lv-man .mini-btn{margin-left:auto}
+  .lv-pick b{font-size:12px}
+  .lv-pick span{color:var(--sub);font-size:11px}
   .pst-item{padding:11px 0;border-bottom:1px dashed var(--line)}
   .pst-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .pst-item:last-child{border-bottom:none}
@@ -223,6 +281,11 @@
   .legend{display:flex;gap:12px;font-size:11px;color:var(--sub);margin-top:6px}
   .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:1px}
   /* ===== 自绘弹窗：不依赖 WebView 的 alert/confirm ===== */
+  .gd{font-size:13px;line-height:1.65;color:var(--text)}
+  .gd ol{margin:6px 0 8px;padding-left:20px}
+  .gd li{margin:4px 0}
+  .gd a{color:var(--blue);word-break:break-all}
+  .gd-tip{background:#f7f8fa;border-radius:10px;padding:9px 11px;color:var(--sub);font-size:12px;margin:6px 0 0}
   .dlg-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:9999}
   /* 层级：普通弹窗 < 预设/区间等业务弹窗 < 日历/月份 < 自绘二次确认 */
   #presetMask{z-index:10010}
@@ -275,7 +338,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>投注盈亏记账 <span class="ver">1.3.3</span></h1>
+  <h1>投注盈亏记账 <span class="ver">1.3.5</span></h1>
   <!-- ============ Tab1 记账 ============ -->
   <div class="tab-pane show" id="tabLedger">
   <!-- 顶部说明（可折叠，仅本页显示） -->
@@ -461,8 +524,42 @@
       <div class="hint" style="margin-top:12px;font-size:12px;line-height:1.7">本表独立存档，与记账数据互不影响；导入只覆盖本表，不会修改记账记录。</div>
     </div>
   </div>
-  <!-- ============ Tab4 更多 ============ -->
+  <!-- ============ Tab4 实况 ============ -->
+  <div class="tab-pane" id="tabLive">
+    <div class="card">
+      <div class="card-head" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <h2 style="margin:0">比赛实况</h2>
+          <button type="button" class="mini-btn" id="lvRefresh">刷新比分</button>
+        </div>
+      </div>
+      <div class="lv-addrow">
+        <textarea id="lvInput" rows="2" placeholder="整段粘贴群消息，如：单关 0018 水晶宫 VS 曼联（平负+负负）"></textarea>
+        <div class="lv-addbar">
+          <span class="tip">每次粘贴算一轮 · 随时自动刷新比分</span>
+          <button type="button" class="mini-btn" id="lvAdd" style="background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700">识别并添加</button>
+        </div>
+      </div>
+      <div id="lvList"></div>
+      <div class="hint" id="lvStatus" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <!-- ============ Tab5 更多 ============ -->
+  <!-- ============ Tab5 更多 ============ -->
   <div class="tab-pane" id="tabMore">
+  <div class="card">
+    <div class="sub-title" style="margin-top:0">比分数据源 · API-Football</div>
+    <div class="hint" style="margin:0 0 10px">填了 Key 后，默认源里缺的场次（英超/西甲/德甲/意甲/法甲等）能补上。为省额度：<b>自动刷新只用默认源</b>，只有手动点「刷新比分」或新粘贴一轮时才查 API。</div>
+    <label>API Key</label>
+    <input type="password" id="apifKey" placeholder="粘贴 dashboard 里的 Key（形如 1a2b3c4d…）" spellcheck="false" autocomplete="off">
+    <div class="btn-row" style="margin-top:10px">
+      <button type="button" class="btn btn-ghost" id="apifSave">保存</button>
+      <button type="button" class="btn btn-ghost" id="apifTest">测试</button>
+      <button type="button" class="btn btn-ghost danger" id="apifClear">清除</button>
+    </div>
+    <div class="dav-status" id="apifState">未配置 Key · 只用默认源</div>
+    <button type="button" class="btn btn-ghost" id="apifGuideBtn" style="width:100%;margin-top:8px">还没有 Key？点这里看获取教程 →</button>
+  </div>
   <div class="card">
     <div class="menu-head" id="menuHead">
       <span class="menu-title">更多 · 云备份与设置</span>
@@ -535,12 +632,37 @@
     <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8"/><path d="M8 12h2"/><path d="M14 12h2"/><path d="M8 16h2"/><path d="M14 16h2"/></svg>
     <span>计算器</span>
   </button>
+  <button type="button" class="tb" data-tab="live">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3"/><path d="M12 17.5v3"/><path d="M3.5 12h3"/><path d="M17.5 12h3"/><path d="M12 12l2.8-2"/></svg>
+    <span>实况</span>
+  </button>
   <button type="button" class="tb" data-tab="more">
     <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
     <span>更多</span>
   </button>
 </nav>
 <!-- ===== 自绘确认弹窗 / 轻提示（替代 alert、confirm，兼容 Android WebView） ===== -->
+<div class="dlg-mask" id="lvPickMask" role="dialog" aria-modal="true">
+  <div class="dlg wide">
+    <h3>选择场次</h3>
+    <input type="text" id="lvPickQ" placeholder="搜队名，如 曼">
+    <div id="lvPickList"></div>
+    <div class="lv-man">
+      <span style="flex:0 0 auto">半场</span>
+      <input type="number" id="lvManHH" inputmode="numeric" placeholder="—">
+      <b>:</b>
+      <input type="number" id="lvManHA" inputmode="numeric" placeholder="—">
+      <span style="flex:0 0 auto;margin-left:4px">全场</span>
+      <input type="number" id="lvManH" inputmode="numeric" placeholder="0">
+      <b>:</b>
+      <input type="number" id="lvManA" inputmode="numeric" placeholder="0">
+      <button type="button" class="mini-btn" id="lvManSave">存</button>
+    </div>
+    <div class="dlg-acts">
+      <button type="button" class="dg" id="lvPickCancel">关闭</button>
+    </div>
+  </div>
+</div>
 <div class="dlg-mask" id="dlgMask" role="dialog" aria-modal="true">
   <div class="dlg">
     <div class="dlg-msg" id="dlgMsg"></div>
@@ -636,6 +758,28 @@
   </div>
 </div>
 <!-- ===== 预设方案：列表弹窗 ===== -->
+<!-- ===== API Key 获取教程 ===== -->
+<div class="dlg-mask" id="apifGuide" role="dialog" aria-modal="true">
+  <div class="dlg wide" style="max-height:84vh;overflow:auto">
+    <h3>怎么获取 API Key</h3>
+    <div class="gd">
+      <p><b>免费额度</b>：100 次/天，不用信用卡，永远免费；填进本页后每天最多消耗几十次，够用。</p>
+      <ol>
+        <li>手机或电脑浏览器打开注册页：<a href="https://dashboard.api-football.com/register" target="_blank" rel="noopener">dashboard.api-football.com/register</a></li>
+        <li>填 <b>名字 / 邮箱 / 密码</b>即可，<b>QQ 邮箱、163 邮箱、Gmail 都行</b>。</li>
+        <li>去邮箱收确认邮件，点邮件里的链接激活（没收到就看垃圾箱）。</li>
+        <li>激活后登录，左侧菜单点 <b>Account → My Access</b>。</li>
+        <li>页面上那串<b>被打码的字符</b>就是 Key，鼠标移上去/点眼睛图标显示，复制它。</li>
+        <li>回到本页「更多」，把 Key 粘进上面的输入框，点<b>保存</b>，再点<b>测试</b>看是否显示额度正常。</li>
+      </ol>
+      <p class="gd-tip">注意：Key 只存在你这台手机里（localStorage），不会写进网页源码、不会上传；如果怀疑泄露，回 My Access 点 regenerate 换一个，再重新粘贴即可。</p>
+    </div>
+    <div class="dlg-acts">
+      <button type="button" class="dg" id="apifGuideCopy">复制注册网址</button>
+      <button type="button" class="dg primary" id="apifGuideClose">知道了</button>
+    </div>
+  </div>
+</div>
 <div class="dlg-mask" id="presetMask" role="dialog" aria-modal="true">
   <div class="dlg wide">
     <h3>预设方案</h3>
@@ -1384,9 +1528,898 @@
     el('mpMask').classList.remove('show');
     if(mpCb) mpCb(mpVal);
   });
+  // ================= 实况比分 =================
+  var LV_URL = 'https://bifen4m.qiumibao.com/json/list.htm';
+  var LV_KEY = 'bet_live_v1';
+  var lvAll = null, lvBusy = false, lvTimer = null, lvPickRow = null;
+
+  /* ===== 第二数据源：API-Football（用户自填 Key，存本机） ===== */
+  var APIF_URL = 'https://v3.football.api-sports.io';
+  var APIF_KEY_LS = 'bet_apif_key_v1', APIF_ALIAS_LS = 'bet_apif_alias_v1', APIF_USE_LS = 'bet_apif_used_v1';
+  var apifKey = '';
+  try{ apifKey = localStorage.getItem(APIF_KEY_LS) || ''; }catch(e){ apifKey = ''; }
+  var apifCache = { at: 0, list: [] };
+  var APIF_TEAMS = {
+    '曼联':['Manchester United','Man United'],'曼城':['Manchester City','Man City'],'利物浦':['Liverpool'],
+    '阿森纳':['Arsenal'],'切尔西':['Chelsea'],'热刺':['Tottenham','Tottenham Hotspur'],'纽卡斯尔':['Newcastle','Newcastle United'],
+    '阿斯顿维拉':['Aston Villa'],'布莱顿':['Brighton','Brighton & Hove Albion'],'西汉姆':['West Ham','West Ham United'],
+    '埃弗顿':['Everton'],'富勒姆':['Fulham'],'水晶宫':['Crystal Palace'],'狼队':['Wolves','Wolverhampton Wanderers'],
+    '伯恩茅斯':['Bournemouth'],'布伦特福德':['Brentford'],'诺丁汉森林':['Nottingham Forest'],'利兹联':['Leeds','Leeds United'],
+    '伯恩利':['Burnley'],'桑德兰':['Sunderland'],'谢菲尔德联':['Sheffield Utd','Sheffield United'],'莱斯特城':['Leicester'],
+    '南安普顿':['Southampton'],'沃特福德':['Watford'],'米德尔斯堡':['Middlesbrough'],'斯托克城':['Stoke City'],
+    '皇马':['Real Madrid'],'皇家马德里':['Real Madrid'],'巴萨':['Barcelona','FC Barcelona'],'巴塞罗那':['Barcelona','FC Barcelona'],
+    '马竞':['Atletico Madrid','Atlético Madrid'],'马德里竞技':['Atletico Madrid','Atlético Madrid'],'塞维利亚':['Sevilla'],
+    '皇家社会':['Real Sociedad'],'比利亚雷亚尔':['Villarreal'],'贝蒂斯':['Real Betis','Betis'],'瓦伦西亚':['Valencia'],
+    '毕尔巴鄂':['Athletic Club','Athletic Bilbao'],'赫罗纳':['Girona'],'塞尔塔':['Celta Vigo','Celta'],'奥萨苏纳':['Osasuna'],
+    '马洛卡':['Mallorca'],'赫塔菲':['Getafe'],'阿拉维斯':['Alaves'],'拉帕尔马斯':['Las Palmas'],'西班牙人':['Espanyol'],
+    '莱加内斯':['Leganes'],'巴利亚多利德':['Valladolid'],
+    '尤文':['Juventus'],'尤文图斯':['Juventus'],'国米':['Inter','Internazionale','Inter Milan'],'国际米兰':['Inter','Internazionale','Inter Milan'],
+    'AC米兰':['AC Milan','Milan'],'米兰':['AC Milan','Milan'],'罗马':['Roma','AS Roma'],'拉齐奥':['Lazio'],
+    '那不勒斯':['Napoli'],'亚特兰大':['Atalanta'],'佛罗伦萨':['Fiorentina'],'博洛尼亚':['Bologna'],'都灵':['Torino'],
+    '乌迪内斯':['Udinese'],'热那亚':['Genoa'],'卡利亚里':['Cagliari'],'威尼斯':['Venezia'],'恩波利':['Empoli'],
+    '帕尔马':['Parma'],'莱切':['Lecce'],'维罗纳':['Verona','Hellas Verona'],'蒙扎':['Monza'],'科莫':['Como'],
+    '拜仁':['Bayern München','Bayern Munich','Bayern'],'拜仁慕尼黑':['Bayern München','Bayern Munich','Bayern'],
+    '多特':['Borussia Dortmund','Dortmund'],'多特蒙德':['Borussia Dortmund','Dortmund'],
+    '勒沃库森':['Bayer Leverkusen','Leverkusen'],'莱比锡':['RB Leipzig','Leipzig'],'法兰克福':['Eintracht Frankfurt','Frankfurt'],
+    '斯图加特':['Stuttgart'],'门兴':['Borussia Mönchengladbach','Monchengladbach'],'沃尔夫斯堡':['Wolfsburg'],
+    '弗赖堡':['Freiburg'],'霍芬海姆':['Hoffenheim'],'美因茨':['Mainz'],'奥格斯堡':['Augsburg'],
+    '云达不莱梅':['Werder Bremen','Bremen'],'不莱梅':['Werder Bremen','Bremen'],'柏林联合':['Union Berlin'],
+    '波鸿':['Bochum'],'海登海姆':['Heidenheim'],'基尔':['Holstein Kiel','Kiel'],'圣保利':['St. Pauli','Sankt Pauli'],
+    '汉堡':['Hamburger SV','Hamburg'],'科隆':['FC Köln','Cologne','Koln'],
+    '巴黎':['Paris Saint Germain','PSG'],'巴黎圣日耳曼':['Paris Saint Germain','PSG'],'马赛':['Marseille','Olympique Marseille'],
+    '里昂':['Lyon','Olympique Lyonnais'],'摩纳哥':['Monaco'],'里尔':['Lille'],'洛里昂':['Lorient'],'雷恩':['Rennes'],
+    '尼斯':['Nice'],'朗斯':['Lens'],'南特':['Nantes'],'图卢兹':['Toulouse'],'斯特拉斯堡':['Strasbourg'],
+    '蒙彼利埃':['Montpellier'],'布雷斯特':['Brest'],'欧塞尔':['Auxerre'],'昂热':['Angers'],'勒阿弗尔':['Le Havre'],
+    '圣埃蒂安':['Saint Etienne','St Etienne'],'兰斯':['Reims'],
+    '阿贾克斯':['Ajax'],'埃因霍温':['PSV','PSV Eindhoven'],'费耶诺德':['Feyenoord'],'格罗宁根':['Groningen'],
+    '阿尔克马尔':['AZ Alkmaar','AZ'],'特温特':['Twente'],'乌德勒支':['Utrecht'],
+    '本菲卡':['Benfica'],'波尔图':['Porto'],'里斯本竞技':['Sporting CP','Sporting Lisbon'],'布拉加':['Braga'],
+    '凯尔特人':['Celtic'],'格拉斯哥流浪者':['Rangers','Glasgow Rangers'],'加拉塔萨雷':['Galatasaray'],'费内巴切':['Fenerbahce'],
+    '奥林匹亚科斯':['Olympiacos'],'布鲁日':['Club Brugge'],'安德莱赫特':['Anderlecht'],'萨尔茨堡':['Salzburg','Red Bull Salzburg'],
+    '顿涅茨克矿工':['Shakhtar Donetsk','Shakhtar'],'贝尔格莱德红星':['Red Star Belgrade','Crvena Zvezda'],
+    '哥本哈根':['Copenhagen','FC Kobenhavn'],'中日德兰':['Midtjylland'],'马尔默':['Malmo','Malmö'],
+    '罗森博格':['Rosenborg'],'博多闪耀':['Bodo Glimt','Bodø/Glimt'],'莫尔德':['Molde'],'布兰':['Brann'],
+    '浦和红钻':['Urawa Red Diamonds','Urawa'],'川崎前锋':['Kawasaki Frontale','Kawasaki'],'横滨水手':['Yokohama F. Marinos','Yokohama'],
+    '鹿岛鹿角':['Kashima Antlers','Kashima'],'神户胜利船':['Vissel Kobe','Kobe'],'全北现代':['Jeonbuk Motors','Jeonbuk'],
+    '蔚山现代':['Ulsan Hyundai','Ulsan'],'首尔FC':['FC Seoul','Seoul'],'利雅得胜利':['Al Nassr','Al-Nassr'],
+    '利雅得新月':['Al Hilal'],'吉达联合':['Al Ittihad','Ittihad'],
+    '弗拉门戈':['Flamengo'],'帕尔梅拉斯':['Palmeiras'],'博卡青年':['Boca Juniors'],'河床':['River Plate'],
+    '圣保罗':['Sao Paulo'],'科林蒂安':['Corinthians'],'米内罗竞技':['Atletico Mineiro'],'弗鲁米嫩塞':['Fluminense'],
+    '迈阿密国际':['Inter Miami']
+  };
+  function apifMaskKey(k){ return !k ? '' : (k.length <= 10 ? '\u2022\u2022\u2022\u2022' : (k.slice(0, 4) + '\u2022\u2022\u2022\u2022' + k.slice(-4))); }
+  function apifUsedGet(){
+    try{
+      var o = JSON.parse(localStorage.getItem(APIF_USE_LS) || '{}');
+      if(o && o.d === todayStr()) return o.n || 0;
+    }catch(e){}
+    return 0;
+  }
+  function apifUsedAdd(n){
+    try{ localStorage.setItem(APIF_USE_LS, JSON.stringify({ d: todayStr(), n: apifUsedGet() + (n || 0) })); }catch(e){}
+  }
+  var APIF_LIMIT_LS = 'bet_apif_limit_v1';
+  function apifLimitGet(){ try{ var v = +localStorage.getItem(APIF_LIMIT_LS); return v > 0 ? v : 100; }catch(e){ return 100; } }
+  function apifLimitSet(v){ try{ localStorage.setItem(APIF_LIMIT_LS, String(v > 0 ? v : 100)); }catch(e){} }
+  function apifExhausted(){ return apifUsedGet() >= apifLimitGet(); }
+  function apifStateSet(msg){ var e = el('apifState'); if(e) e.textContent = msg; }
+  function apifRefreshState(extra){
+    if(!apifKey){ apifStateSet('未配置 Key · 只用默认源'); return; }
+    apifStateSet('已配置 ' + apifMaskKey(apifKey) + ' · 今日已请求 ' + apifUsedGet() + ' 次' + (extra ? (' · ' + extra) : ''));
+  }
+  function apifReq(path, cb){
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', APIF_URL + path, true);
+    try{ xhr.setRequestHeader('x-apisports-key', apifKey); }catch(e){}
+    xhr.timeout = 15000;
+    xhr.onload = function(){
+      if(xhr.status !== 200){ cb('HTTP ' + xhr.status); return; }
+      apifUsedAdd(1);
+      var d;
+      try{ d = JSON.parse(xhr.responseText); }catch(e){ cb('数据解析失败'); return; }
+      var err = d && d.errors;
+      var emsg = '';
+      if(err){
+        if(typeof err === 'string') emsg = err;
+        else if(err instanceof Array) emsg = err.join(' ');
+        else emsg = Object.keys(err).map(function(k){ return err[k]; }).join(' ');
+      }
+      if(emsg){
+        if(/limit|reached|quota|exceed/i.test(emsg)){
+          try{ localStorage.setItem(APIF_USE_LS, JSON.stringify({ d: todayStr(), n: apifLimitGet() })); }catch(e){}
+        }
+        cb(String(emsg).slice(0, 80)); return;
+      }
+      cb(null, (d && d.response) || []);
+    };
+    xhr.onerror = function(){ cb('联网失败'); };
+    xhr.ontimeout = function(){ cb('联网超时'); };
+    try{ xhr.send(); }catch(e){ cb('联网失败'); }
+  }
+  function apifStateOf(sh){
+    if(!sh) return '1';
+    if(['1H','2H','HT','ET','BT','P','LIVE','INT'].indexOf(sh) >= 0) return '2';
+    if(['FT','AET','PEN'].indexOf(sh) >= 0) return '3';
+    if(['PST','CANC','ABD','AWD','WO','SUSP'].indexOf(sh) >= 0) return '4';
+    return '1';
+  }
+  function apifSnap(fx){
+    var f = fx.fixture || {}, ss = f.status || {}, sc = fx.score || {}, gl = fx.goals || {};
+    var st = apifStateOf(ss.short), dt = f.date ? new Date(f.date) : null;
+    var sd = dt ? (dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate())) : '';
+    var tm = dt ? (pad(dt.getHours()) + ':' + pad(dt.getMinutes())) : '';
+    var per = '未赛';
+    if(st === '2') per = ss.elapsed ? (ss.elapsed + '\u2032') : (ss.short === 'HT' ? '中场' : '进行中');
+    else if(st === '3') per = '完赛';
+    else if(st === '4') per = '延期';
+    var half = (sc.halftime && sc.halftime.home != null && sc.halftime.away != null) ? { h: String(sc.halftime.home), a: String(sc.halftime.away) } : null;
+    return {
+      id: 'api_' + f.id, home: (fx.teams.home || {}).name || '', away: (fx.teams.away || {}).name || '',
+      hs: st === '1' || gl.home == null ? '' : String(gl.home),
+      vs: st === '1' || gl.away == null ? '' : String(gl.away),
+      state: st, period: per, pstate: st === '2' ? (ss.long || '') : '',
+      sdate: sd, time: tm, update: '', half: half, src: 'api'
+    };
+  }
+  function apifAlias(){
+    try{ return JSON.parse(localStorage.getItem(APIF_ALIAS_LS) || '{}') || {}; }catch(e){ return {}; }
+  }
+  function apifAliasSet(cn, en){
+    if(!cn || !en) return;
+    var a = apifAlias(); a[cn] = en;
+    try{ localStorage.setItem(APIF_ALIAS_LS, JSON.stringify(a)); }catch(e){}
+  }
+  function apifCands(cn){
+    var out = [], a = apifAlias();
+    if(a[cn]) out.push(a[cn]);
+    if(APIF_TEAMS[cn]) out = out.concat(APIF_TEAMS[cn]);
+    return out;
+  }
+  function apifNm(s){
+    s = String(s || '');
+    try{ s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }catch(e){}
+    s = s.toLowerCase().replace(/\b(fc|cf|afc|sc|ac|club|calcio|ss|ssc|as|us|cd|ud)\b/g, ' ');
+    return s.replace(/[^a-z0-9]/g, '');
+  }
+  function apifNameHit(cn, en){
+    var c = apifCands(cn), n = apifNm(en);
+    if(!c.length || !n) return 0;
+    for(var i = 0; i < c.length; i++){
+      var v = apifNm(c[i]);
+      if(!v) continue;
+      if(v === n) return 100;
+      if(v.length >= 6 && (n.indexOf(v) >= 0 || v.indexOf(n) >= 0)) return 70;
+    }
+    return 0;
+  }
+  function apifFind(row, list){
+    var best = null, bs = 0;
+    for(var i = 0; i < list.length; i++){
+      var fx = list[i], t = fx.teams || {};
+      var h = apifNameHit(row.home, (t.home || {}).name), v = apifNameHit(row.away, (t.away || {}).name), sc = 0;
+      if(h && v) sc = h + v;
+      else {
+        var hr = apifNameHit(row.home, (t.away || {}).name), vr = apifNameHit(row.away, (t.home || {}).name);
+        if(hr && vr) sc = hr + vr - 30;
+      }
+      if(sc > bs){ bs = sc; best = fx; }
+    }
+    return bs >= 170 ? best : null;
+  }
+  function apifApply(){
+    if(!apifCache.list.length) return false;
+    var ch = false;
+    lvData.forEach(function(row){
+      if(row.manual) return;
+      if(lvIsOld(row)) return;
+      if(row.final || (row.snap && row.snap.state === '3')){
+        var fin = row.final || row.snap;
+        if(fin.half || row.half) return;
+        var fx2 = apifFind(row, apifCache.list);
+        if(!fx2) return;
+        var sn2 = apifSnap(fx2);
+        if(!sn2.half) return;
+        fin.half = sn2.half; row.final = fin;
+        if(row.snap && row.snap.state === '3') row.snap.half = sn2.half;
+        ch = true;
+        return;
+      }
+      var fx = apifFind(row, apifCache.list);
+      if(!fx) return;
+      var sn = apifSnap(fx);
+      if(row.snap && row.snap.id === sn.id && row.snap.hs === sn.hs && row.snap.state === sn.state) return;
+      row.snap = sn; row.mid = sn.id; row.stale = 0;
+      if(sn.state === '3') row.final = sn;
+      ch = true;
+    });
+    return ch;
+  }
+  var apifStore = {};
+  function apifCombined(){
+    var out = [];
+    Object.keys(apifStore).forEach(function(d){ out = out.concat(apifStore[d].list || []); });
+    return out;
+  }
+  function apifDay(dateStr, ttl, cb){
+    var c = apifStore[dateStr];
+    if(c && (Date.now() - c.at) < ttl){ cb(null); return; }
+    apifReq('/fixtures?date=' + dateStr, function(err, arr){
+      if(!err && arr){
+        apifStore[dateStr] = { at: Date.now(), list: arr };
+        apifCache = { at: Date.now(), list: apifCombined() };
+      }
+      cb(err || null);
+    });
+  }
+  function apifNeedRows(){
+    return lvData.filter(function(r){
+      if(r.manual || lvIsOld(r)) return false;
+      var fin = r.final || (r.snap && r.snap.state === '3' ? r.snap : null);
+      if(fin) return (!fin.half && !r.half);
+      return !r.snap;
+    });
+  }
+  function apifFill(cb){
+    if(!apifKey){ if(cb) cb(false); return; }
+    if(apifExhausted()){ apifStateSet('今日额度已用完（' + apifUsedGet() + '/' + apifLimitGet() + '），只刷默认源'); if(cb) cb(false); return; }
+    if(!apifNeedRows().length){ if(cb) cb(false); return; }
+    // 先用今天的数据（5 分钟内复用，不重复消耗额度）
+    apifDay(todayStr(), 300000, function(err1){
+      var ch = apifApply();
+      var left = apifNeedRows();
+      apifRefreshState(err1 ? ('API 报错：' + err1) : '');
+      // 只有凌晨、且今天的数据仍补不齐（昨晚开赛的球）时，才额外查昨天（30 分钟内复用）
+      if(!left.length || new Date().getHours() >= 8){ if(cb) cb(ch); return; }
+      var y = new Date(Date.now() - 864e5);
+      var yd = y.getFullYear() + '-' + pad(y.getMonth() + 1) + '-' + pad(y.getDate());
+      apifDay(yd, 1800000, function(err2){
+        var ch2 = apifApply() || ch;
+        apifRefreshState(err2 ? ('API 报错：' + err2) : '');
+        if(cb) cb(ch2);
+      });
+    });
+  }
+  function apifTestKey(){
+    if(!apifKey){ uiAlert('先在输入框粘贴 Key 再测试'); return; }
+    apifStateSet('正在测试 Key…');
+    apifReq('/status', function(err, arr){
+      if(err){ apifStateSet('Key 测试失败：' + err); return; }
+      var r = (arr && arr[0]) || {}, q = r.requests || {}, sub = r.subscription || {};
+      if(q.limit_day) apifLimitSet(q.limit_day);
+      var usedQ = Math.max(q.current || 0, apifUsedGet());
+      try{ localStorage.setItem(APIF_USE_LS, JSON.stringify({ d: todayStr(), n: usedQ })); }catch(e){}
+      apifStateSet('Key 可用 · 今日已用 ' + usedQ + '/' + apifLimitGet() + ' 次 · 套餐 ' + (sub.plan || 'Free'));
+    });
+  }
+  function apifInitUI(){
+    var ki = el('apifKey');
+    if(!ki) return;
+    ki.value = apifKey;
+    apifRefreshState();
+    el('apifSave').addEventListener('click', function(){
+      var v = ki.value.trim();
+      if(!v){ uiAlert('请先粘贴 Key'); return; }
+      if(v.length < 20){ uiAlert('长度不对，Key 一般 30 多位，检查是否复制完整'); return; }
+      apifKey = v; apifCache = { at: 0, list: [] }; apifStore = {};
+      try{ localStorage.setItem(APIF_KEY_LS, v); }catch(e){}
+      apifRefreshState('已保存，回实况页点「刷新比分」');
+      uiAlert('Key 已保存在本机，回实况页刷新即可补全场次。');
+    });
+    el('apifTest').addEventListener('click', apifTestKey);
+    el('apifClear').addEventListener('click', function(){
+      uiConfirm('清除本机保存的 Key？清除后只能用默认源。', function(){
+        apifKey = ''; apifCache = { at: 0, list: [] }; apifStore = {};
+        ki.value = '';
+        try{ localStorage.removeItem(APIF_KEY_LS); }catch(e){}
+        apifRefreshState(); uiAlert('已清除');
+      });
+    });
+    el('apifGuideBtn').addEventListener('click', function(){ el('apifGuide').classList.add('show'); });
+    el('apifGuideClose').addEventListener('click', function(){ el('apifGuide').classList.remove('show'); });
+    el('apifGuideCopy').addEventListener('click', function(){
+      var url = 'https://dashboard.api-football.com/register';
+      function done(){ uiAlert('网址已复制：' + url); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(done, function(){ uiAlert(url); });
+      } else uiAlert(url);
+    });
+  }
+  var lvData = lvLoad();
+
+  function lvLoad(){
+    try{
+      var a = JSON.parse(localStorage.getItem(LV_KEY) || '[]');
+      return (a && a.length) ? a : [];
+    }catch(e){ return []; }
+  }
+  function lvSave(){ try{ localStorage.setItem(LV_KEY, JSON.stringify(lvData)); }catch(e){} }
+  function lvNorm(x){
+    return String(x == null ? '' : x).replace(/[\s·・\-—_．.、]/g,'')
+      .replace(/(足球俱乐部|俱乐部)$/,'').replace(/[队]$/,'').toLowerCase();
+  }
+  var LV_ALIAS = [['曼联','曼彻斯特联'],['曼城','曼彻斯特城'],['热刺','托特纳姆'],['阿森纳','阿仙奴'],
+    ['切尔西','车路士'],['纽卡','纽卡斯尔'],['拜仁','拜仁慕尼黑'],['多特','多特蒙德'],
+    ['国米','国际米兰'],['AC米兰','米兰'],['巴黎','巴黎圣日耳曼'],['马竞','马德里竞技'],
+    ['皇马','皇家马德里'],['巴萨','巴塞罗那'],['尤文','尤文图斯'],['西班牙人','爱斯宾奴']];
+  function lvKws(name){
+    var out = [String(name||'')], n0 = lvNorm(name);
+    if(!n0) return out;
+    LV_ALIAS.forEach(function(pr){
+      var a = lvNorm(pr[0]), b = lvNorm(pr[1]);
+      if(n0 === a) out.push(pr[1]);
+      else if(n0 === b) out.push(pr[0]);
+      else if(n0.indexOf(a) >= 0) out.push(pr[1]);
+      else if(n0.indexOf(b) >= 0) out.push(pr[0]);
+    });
+    return out;
+  }
+  function lvHit(user, dataName){
+    var dn = lvNorm(dataName); if(!dn) return 0;
+    var best = 0;
+    lvKws(user).forEach(function(k){
+      var u = lvNorm(k); if(!u) return;
+      if(u === dn) best = Math.max(best, 100);
+      else if(dn.indexOf(u) >= 0 || u.indexOf(dn) >= 0) best = Math.max(best, 60);
+    });
+    return best;
+  }
+  function lvBonus(it){
+    var st = String(it.state || ''), t = todayStr();
+    var b = 0;
+    if(st === '2') b += 12;              // 进行中最优先
+    else if(st === '3') b += 6;          // 已完赛次之
+    else if(st === '1') b += 0;
+    if(it.sdate === t) b += 20;
+    return b;
+  }
+  function lvFind(home, away, hint){
+    if(!lvAll || !lvAll.length) return null;
+    var best = null, bs = 0;
+    lvAll.forEach(function(it){
+      var h = lvHit(home, it.home_team), v = lvHit(away, it.visit_team), sc = 0;
+      if(h && v) sc = h + v + lvBonus(it);
+      else {
+        var hr = lvHit(home, it.visit_team), vr = lvHit(away, it.home_team);
+        if(hr && vr) sc = hr + vr + lvBonus(it) - 25;
+      }
+      if(sc && hint){
+        if(hint.hTime && it.time === hint.hTime) sc += 15;
+        if(hint.hDate && it.sdate && it.sdate.slice(5) === hint.hDate) sc += 15;
+      }
+      if(sc > bs){ bs = sc; best = it; }
+    });
+    return bs >= 120 ? best : null;
+  }
+  function lvById(id){
+    if(!lvAll || !id) return null;
+    for(var i = 0; i < lvAll.length; i++){ if(String(lvAll[i].id) === String(id)) return lvAll[i]; }
+    return null;
+  }
+  function lvGoalMin(v){
+    var m = String(v || '').match(/(\d+)/);
+    return m ? +m[1] : 999;
+  }
+  function lvHalfOf(it){
+    var pd = it.player_data || {}, l = pd.left || [], r = pd.right || [];
+    if(!l.length && !r.length) return null;
+    var h = 0, a = 0;
+    l.forEach(function(e){ if(lvGoalMin(e.value) <= 45) h++; });
+    r.forEach(function(e){ if(lvGoalMin(e.value) <= 45) a++; });
+    return { h: h, a: a };
+  }
+  function lvSnap(it){
+    return {
+      id: String(it.id), home: it.home_team, away: it.visit_team,
+      hs: it.home_score, vs: it.visit_score, state: String(it.state || ''),
+      period: it.period_cn || '', pstate: it.period_state || '',
+      sdate: it.sdate || '', time: it.time || '', update: it.update || '',
+      half: lvHalfOf(it)
+    };
+  }
+  function lvStatusOf(sn){
+    if(!sn) return { t:'未匹配', c:'' };
+    if(sn.state === '2') return { t:(sn.period && sn.period !== '进行中' ? sn.period : '进行中'), c:'live' };
+    if(sn.state === '3') return { t:'完赛', c:'done' };
+    if(sn.state === '4') return { t:'延期', c:'' };
+    if(sn.state === '7') return { t:'待定', c:'' };
+    if(sn.state === '1') return { t:(sn.period || '未赛'), c:'' };
+    return { t:(sn.period || '—'), c:'' };
+  }
+  function lvScoreTxt(sn){
+    if(!sn) return '— : —';
+    if(sn.state === '1' || sn.hs === '' || sn.hs == null) return '— : —';
+    return String(sn.hs) + ' : ' + String(sn.vs);
+  }
+  function lvErr(msg){ el('lvStatus').textContent = msg || ''; }
+  function lvFetch(force, cb){
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', LV_URL + (LV_URL.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now(), true);
+    xhr.timeout = 15000;
+    xhr.onload = function(){
+      if(xhr.status !== 200){ cb('获取失败（HTTP ' + xhr.status + '），请稍后重试'); return; }
+      var d;
+      try{ d = JSON.parse(xhr.responseText); }catch(e){ cb('数据解析失败，请稍后重试'); return; }
+      var list = (d && d.list ? d.list : []).filter(function(x){ return x && x.type === 'football'; });
+      if(!list.length){ cb('暂时没有拿到赛程数据，请稍后重试'); return; }
+      cb(null, list);
+    };
+    xhr.onerror = function(){ cb('联网失败，请检查网络（本机预览可能被浏览器拦截，请用线上地址）'); };
+    xhr.ontimeout = function(){ cb('联网超时，请稍后重试'); };
+    try{ xhr.send(); }catch(e){ cb('联网失败，请检查网络'); }
+  }
+  function livePull(onDone, useApi){
+    if(lvBusy) return;
+    lvBusy = true;
+    lvErr('正在获取最新比分…');
+    lvFetch(true, function(err, list){
+      lvBusy = false;
+      if(err){ lvErr(err); renderLive(); return; }
+      lvAll = list;
+      var hit = 0;
+      lvData.forEach(function(row){
+        var it = row.mid ? lvById(row.mid) : null;
+        if(!it) it = lvFind(row.home, row.away, row);
+        if(it){
+          var ns = lvSnap(it);
+          if(!ns.half){
+            if(row.snap && row.snap.half) ns.half = row.snap.half;
+            else if(row.half) ns.half = { h: row.half.h, a: row.half.a };
+          }
+          row.mid = String(it.id); row.snap = ns; row.manual = null; row.stale = 0; hit++;
+          if(it.state === '3') row.final = ns;
+          var pmin = parseInt(it.period_cn, 10);
+          var isHalf = (it.period_cn === '中场' || it.period_cn === '半场' || (!isNaN(pmin) && pmin > 40 && pmin <= 47));
+          if(it.state === '2' && isHalf && !row.half && it.home_score !== '' && it.home_score != null){
+            row.half = { h: String(it.home_score), a: String(it.visit_score) };
+          }
+        } else {
+          if(row.snap && row.snap.state === '3'){
+            if(!row.snap.half && row.half) row.snap.half = { h: row.half.h, a: row.half.a };
+            row.final = row.snap;
+          }
+          if(!(row.snap && row.snap.src === 'api')) row.stale = row.snap ? 1 : 0;
+        }
+      });
+      lvSave(); renderLive();
+      var t = new Date();
+      var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+      var shown = 0;
+      lvData.forEach(function(r){ if(r.final || r.snap || r.manual) shown++; });
+      lvErr(lvData.length ? ('已匹配 ' + shown + ' / ' + lvData.length + ' 场 · 更新 ' + hh + (shown < lvData.length ? (' · 剩 ' + (lvData.length - shown) + ' 场待绑定') : '')) : '');
+      if(onDone) onDone(err);
+      if(!useApi) return;
+      apifFill(function(ch){
+        if(!ch) return;
+        lvSave(); renderLive();
+        var n = 0;
+        lvData.forEach(function(r){ if(r.snap && r.snap.src === 'api') n++; });
+        var base = (el('lvStatus').textContent || '').replace(/ · API 已补.*$/, '');
+        if(n) lvErr(base + ' · API 已补 ' + n + ' 场');
+      });
+    });
+  }
+  function lvStamp(sn){
+    var t = sn.sdate ? sn.sdate.slice(5) : '';
+    return (t ? t + ' ' : '') + (sn.time || '');
+  }
+  var lvHistOpen = false;
+  var LV_GROUPS = ['单关','二串一','三串一','四串一','五串一','双关','半全场','总进球','比分','二号单','三号单','四号单','五号单'];
+  function lvGroupOf(row){ return row.group || '未分组'; }
+  function lvBatchOf(row){
+    if(!row.batch){
+      var t = row.ts ? new Date(row.ts) : new Date(0);
+      var d = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+      row.batch = 'legacy_' + lvGroupOf(row) + '_' + d;
+    }
+    return row.batch;
+  }
+  function lvDay(off){
+    var d = new Date(Date.now() + off * 86400000);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function lvRowDate(row){ return (row.snap && row.snap.sdate) || ''; }
+  // 今天、昨天的场次留在主区；更早的归历史；未匹配/手动的留在主区
+  function lvIsOld(row){
+    var d = lvRowDate(row);
+    if(!d) return false;
+    return d < lvDay(-1);
+  }
+  function lvBatchRows(batch){
+    return lvData.filter(function(r){ return lvBatchOf(r) === batch; });
+  }
+  function lvBatchOld(batch){
+    var rows = lvBatchRows(batch);
+    if(!rows.length) return false;
+    return rows.every(lvIsOld);
+  }
+  function lvBatchKey(batch){
+    var rows = lvBatchRows(batch), k = '';
+    rows.forEach(function(r){
+      var sn = r.final || r.snap;
+      if(!sn || !sn.sdate) return;
+      var v = sn.sdate + ' ' + (sn.time || '00:00');
+      if(!k || v < k) k = v;
+    });
+    return k;
+  }
+  function lvBatchTs(batch){
+    var rows = lvBatchRows(batch), t = 0;
+    rows.forEach(function(r){ if((r.ts || 0) > t) t = r.ts || 0; });
+    return t;
+  }
+  function lvPurge(){
+    var cut = lvDay(-7);
+    var keep = lvData.filter(function(r){
+      var d = lvRowDate(r);
+      if(!d || !lvIsOld(r)) return true;
+      return d >= cut;
+    });
+    if(keep.length !== lvData.length){ lvData = keep; lvSave(); }
+  }
+  function lvHalfTxt(row, sn){
+    var hf = row.half || (sn && sn.half);
+    if(!hf) return '';
+    return '半场 ' + hf.h + ' : ' + hf.a;
+  }
+  function lvRowHTML(row, i){
+    var sn = row.final || row.snap, st = lvStatusOf(sn), sc = lvScoreTxt(sn);
+    var stale = !!(row.stale && !row.final);
+    if(stale && !row.manual) st = { t: '已断线', c: 'stale' };
+    var ht = (sn && sn.src !== 'api') ? sn.home : row.home, at = (sn && sn.src !== 'api') ? sn.away : row.away;
+    var liveCls = (sn && sn.state === '2') ? ' live' : '';
+    if(row.manual){
+      sc = Number(row.manual.h) + ' : ' + Number(row.manual.a);
+      st = { t: '手动', c: '' };
+    }
+    var half = (sn && sn.state !== '1') ? lvHalfTxt(row, sn) : '';
+    if(row.manual && row.manual.hh != null) half = '半场 ' + row.manual.hh + ' : ' + row.manual.ha;
+    var full = (sn && sn.state === '3') ? ('全场 ' + sc) : '';
+    var cond = '';
+    if(row.play) cond += '<i>' + esc(row.play) + '</i>';
+    if(row.handicap) cond += '<i class="hc">让球 ' + esc(row.handicap) + '</i>';
+    var info = [];
+    if(half) info.push(half);
+    if(full) info.push(full);
+    if(sn && sn.pstate && sn.state === '2') info.push(sn.pstate);
+    if(row.final) info.push('比分已存档');
+    if(row.manual) info.push('输入源 手动');
+    else if(sn) info.push(sn.src === 'api' ? '输入源 API' : '输入源 默认');
+    return '<div class="lv-item" data-row="' + i + '">'
+      + '<div class="lv-top">'
+      + (row.num ? '<span class="lv-num">' + esc(row.num) + '</span>' : '')
+      + '<span class="lv-time">' + (sn ? esc(lvStamp(sn)) : '待绑定场次') + '</span>'
+      + '<span class="lv-st ' + st.c + '">' + esc(st.t) + '</span>'
+      + '</div>'
+      + '<div class="lv-score"><span class="t">' + esc(ht) + '</span>'
+      + '<span class="sc' + liveCls + '" data-lv-pick="' + i + '" title="点这里手动改比分">' + esc(sc) + '</span>'
+      + '<span class="t r">' + esc(at) + '</span></div>'
+      + (cond ? ('<div class="lv-play">' + cond + '</div>') : '')
+      + '<div class="lv-foot"><span>' + (info.length ? esc(info.join(' · ')) : (sn && sn.update ? ('更新 ' + esc(sn.update)) : (row.manual ? '手动填写 · 点「换一场」重新绑定' : (stale && sn ? ('已从数据源移除 · 最后更新 ' + lvStamp(sn)) : '未匹配到赛程')))) + '</span>'
+      + '<span class="btns"><button type="button" data-lv-pick="' + i + '">换一场</button>'
+      + '<button type="button" class="danger" data-lv-del="' + i + '">移除</button></span></div>'
+      + '</div>';
+  }
+  function lvBatchHTML(batch, idxMap, inHist){
+    var rows = lvBatchRows(batch).map(function(r){ return { r: r, i: idxMap.get(r) }; });
+    var g = lvGroupOf(rows[0].r);
+    rows.sort(function(a, b){
+      var sa = a.r.final || a.r.snap, sb = b.r.final || b.r.snap;
+      var ka = (sa && sa.sdate ? sa.sdate + ' ' + (sa.time || '') : ''),
+          kb = (sb && sb.sdate ? sb.sdate + ' ' + (sb.time || '') : '');
+      return kb.localeCompare(ka);
+    });
+    var liveN = 0, doneN = 0;
+    rows.forEach(function(o){
+      if(o.r.snap && o.r.snap.state === '2') liveN++;
+      if(o.r.snap && o.r.snap.state === '3') doneN++;
+    });
+    var kick = lvBatchKey(batch);
+    var stamp = kick ? (kick.slice(5, 10) + ' ' + kick.slice(11, 16)) : '';
+    var sub;
+    if(inHist){
+      var dts = {};
+      rows.forEach(function(o){ var d = lvRowDate(o.r); if(d) dts[d] = 1; });
+      var dlist = Object.keys(dts).sort().reverse();
+      sub = (dlist.length ? dlist[0].slice(5) + (dlist.length > 1 ? ' 起' : '') + ' · ' : '')
+        + rows.length + ' 场 · 完赛';
+    } else {
+      sub = (stamp ? stamp + ' · ' : '') + rows.length + ' 场';
+      if(liveN) sub += ' · ' + liveN + ' 进行中';
+      else if(doneN) sub += ' · ' + doneN + ' 完赛';
+    }
+    return '<div class="lv-group"><div class="lv-ghead"><b>' + esc(g) + '</b><span>' + esc(sub) + '</span>'
+      + '<button type="button" data-gdel="' + esc(batch) + '">' + (inHist ? '删整组' : '清空组') + '</button></div>'
+      + rows.map(function(o){ return lvRowHTML(o.r, o.i); }).join('')
+      + '</div>';
+  }
+  function renderLive(){
+    lvPurge();
+    var box = el('lvList');
+    if(!lvData.length){
+      box.innerHTML = '<div class="hint" style="padding:18px 0;text-align:center">还没有添加场次，把群里的推荐整段粘进来试试</div>';
+      return;
+    }
+    var idxMap = new Map();
+    lvData.forEach(function(r, i){ idxMap.set(r, i); });
+    var batches = [], seen = {};
+    lvData.forEach(function(r){
+      var b = lvBatchOf(r);
+      if(!seen[b]){ seen[b] = 1; batches.push(b); }
+    });
+    var activeB = [], histB = [];
+    batches.forEach(function(b){ (lvBatchOld(b) ? histB : activeB).push(b); });
+    function byKick(a, b){
+      var ka = lvBatchKey(a), kb = lvBatchKey(b);
+      if(!ka && !kb) return lvBatchTs(b) - lvBatchTs(a);
+      if(!ka) return 1;
+      if(!kb) return -1;
+      return kb.localeCompare(ka);
+    }
+    activeB.sort(byKick);
+    histB.sort(byKick);
+    var html = '';
+    if(!activeB.length) html += '<div class="hint" style="padding:8px 0">今天和昨天没有待看的场次，旧场次都收在下方「历史场次」里</div>';
+    activeB.forEach(function(b){ html += lvBatchHTML(b, idxMap, false); });
+    if(histB.length){
+      var hn = 0;
+      histB.forEach(function(b){ hn += lvBatchRows(b).length; });
+      html += '<div class="lv-hist"><div class="lv-hist-head">'
+        + '<span data-hist-toggle="1">历史场次 · ' + histB.length + ' 组 / ' + hn + ' 场'
+        + (lvHistOpen ? '　收起 ▲' : '　展开 ▼') + '</span>'
+        + '<button type="button" class="danger" data-hist-clear="1">清空历史</button></div>';
+      if(lvHistOpen){
+        histB.forEach(function(b){ html += lvBatchHTML(b, idxMap, true); });
+      }
+      html += '</div>';
+    }
+    box.innerHTML = html;
+  }
+  function lvClean(t){
+    return String(t || '')
+      .replace(/[\uD800-\uDFFF]/g, '')
+      .replace(/[\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/g, '')
+      .replace(/[Ｖｖ][Ｓｓ]/g, 'VS')
+      .replace(/[\u00A0\u3000\t]/g, ' ')
+      .replace(/[ ]{2,}/g, ' ');
+  }
+  function lvTidy(s){
+    return String(s || '')
+      .replace(/^[\s\-—:：·•*@#>|]+/, '')
+      .replace(/[\s\-—:：·•*<|]+$/, '')
+      .trim();
+  }
+  var LV_TEAM = "([\\u4e00-\\u9fa5A-Za-z0-9·.\\-]{2,16}(?: [A-Za-z0-9]{1,4})?)";
+  function liveParseAll(text){
+    var raw = lvClean(text);
+    var lines = raw.split(/\n+/);
+    var out = [], group = '';
+    var re = new RegExp("(\\d{3,4})?[ ]*" + LV_TEAM + "[ ]*(?:VS|vs|Vs|vS|对)[ ]*" + LV_TEAM);
+    for(var i = 0; i < lines.length; i++){
+      var ln = lvTidy(lines[i]);
+      if(!ln) continue;
+      var G = '(单关|双关|半全场|总进球|比分|[一二三四五六]号单|[一二三四五六七八九十]{1,2}串[一二三四五六七八九十]{1,2})';
+      var gm = ln.match(new RegExp('^' + G + '[:：]?$'));
+      if(gm){ group = gm[1]; continue; }
+      var g2 = ln.match(new RegExp('^' + G + '[:：]\\s*(.+)$'));
+      if(g2){ group = g2[1]; ln = lvTidy(g2[2]); }
+      var m = ln.match(re);
+      if(!m) continue;
+      var home = lvTidy(m[2]), away = lvTidy(m[3]);
+      if(!home || !away) continue;
+      var rest = ln.slice(m.index + m[0].length);
+      var play = '';
+      var pm = rest.match(/[（(]([^）)]{1,24})[）)]/);
+      if(!pm){
+        var nxt = lines[i + 1] ? lvTidy(lines[i + 1]) : '';
+        pm = nxt.match(/^[（(]([^）)]{1,24})[）)]/);
+      }
+      if(pm) play = pm[1].replace(/[（()）\s]/g, ' ').trim();
+      play = play.replace(/^[（(]/,'').replace(/[）)]$/,'').trim();
+      out.push({ num: m[1] || '', home: home, away: away, play: play, group: group });
+    }
+    // 让球条件：如「注意007的让球为主队加1球」「007 让一球」
+    var HC = /(\d{3,4})[^0-9]{0,16}?让\s*([一+＋加减\-－]?\s*\d)\s*球/g;
+    var HM = /(\d{3,4})[^0-9]{0,16}?让球[^0-9]{0,8}?(主队|客队)?\s*([加减+＋\-－]?)\s*(\d)\s*球/g;
+    var CN = { '一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'两':2,'＋':1,'+':1,'加':1,'\-':-1,'－':-1,'减':-1 };
+    var hcMap = {}, hmm;
+    while((hmm = HM.exec(raw))){
+      var side = hmm[2] || '主队';
+      var sign = hmm[3] ? (CN[hmm[3]] || 1) : -1;
+      hcMap[hmm[1]] = (side === '主队' ? '主' : '客') + (sign > 0 ? '+' : '-') + hmm[4];
+    }
+    while((hmm = HC.exec(raw))){
+      if(hcMap[hmm[1]]) continue;
+      var tok = hmm[2].replace(/\s/g, '');
+      var sign2 = -1, num2 = 1;
+      var mm2 = tok.match(/([一+＋加减\-－]?)(\d)/);
+      if(mm2){ sign2 = mm2[1] ? (CN[mm2[1]] || 1) : -1; num2 = +mm2[2]; }
+      else { sign2 = -1; }
+      hcMap[hmm[1]] = '主' + (sign2 > 0 ? '+' : '-') + num2;
+    }
+    out.forEach(function(o){ if(o.num && hcMap[o.num]) o.handicap = hcMap[o.num]; });
+    // 「半全场 / 总进球 / 比分」是玩法名，不是投注方式：该组只有 1 场时按单关处理
+    var gcnt = {};
+    out.forEach(function(o){ var g = o.group || ''; gcnt[g] = (gcnt[g] || 0) + 1; });
+    out.forEach(function(o){
+      var g = o.group || '';
+      if((g === '半全场' || g === '总进球' || g === '比分') && gcnt[g] === 1){
+        o.play = o.play ? (g + ' ' + o.play) : g;
+        o.group = '单关';
+      }
+    });
+    return out;
+  }
+
+  function liveAdd(){
+    var txt = el('lvInput').value;
+    if(!String(txt || '').trim()){ uiAlert('先把场次信息粘进来，如「单关 0018 水晶宫 VS 曼联（平负+负负）」'); return; }
+    var list = liveParseAll(txt);
+    if(!list.length){ uiAlert('没识别出场次。请确认格式里有「主队 VS 客队」，例如：\n0018 水晶宫 VS 曼联（平负+负负）'); return; }
+    var added = 0, dup = 0, pid = 'b' + Date.now(), now = Date.now(), batchOf = {};
+    list.forEach(function(pr){
+      var same = lvData.some(function(r){ return r.num === pr.num && r.home === pr.home && r.away === pr.away && lvBatchOf(r) === (batchOf[pr.group] || (pid + '|' + pr.group)); });
+      if(same){ dup++; return; }
+      var g = pr.group || '未分组';
+      if(!batchOf[g]) batchOf[g] = pid + '|' + g;
+      lvData.unshift({ id:'l' + now + '_' + added, batch: batchOf[g], num: pr.num, home: pr.home, away: pr.away, play: pr.play, group: pr.group, handicap: pr.handicap || '', mid:'', snap:null, ts: now });
+      added++;
+    });
+    lvSave(); el('lvInput').value = ''; renderLive();
+    if(!added){ uiAlert('这些场次已经在看板里了' + (dup ? '（重复 ' + dup + ' 场）' : '')); return; }
+    livePull(function(err){
+      if(err) return;
+      var miss = lvData.slice(0, added).filter(function(r){ return !r.snap; });
+      var msg = '已添加 ' + added + ' 场';
+      if(dup) msg += '，跳过重复 ' + dup + ' 场';
+      if(miss.length) msg += '；其中 ' + miss.length + ' 场暂未匹配到赛程，可点该行「换一场」手动挑';
+      lvErr(msg);
+      if(miss.length && added === 1 && miss.length === 1){
+        uiAlert('已添加，但赛程里暂时没匹配到「' + miss[0].home + ' VS ' + miss[0].away + '」\n可点该行「换一场」手动挑，或直接手填比分');
+      }
+    }, true);
+  }
+  function esc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // 选择场次（手动绑定）
+  function lvOpenPick(i){
+    lvPickRow = lvData[i];
+    if(!lvPickRow) return;
+    el('lvPickMask').classList.add('show');
+    el('lvPickQ').value = lvPickRow.home || '';
+    el('lvManH').value = lvPickRow.manual ? lvPickRow.manual.h : '';
+    el('lvManA').value = lvPickRow.manual ? lvPickRow.manual.a : '';
+    el('lvManHH').value = lvPickRow.manual && lvPickRow.manual.hh != null ? lvPickRow.manual.hh : '';
+    el('lvManHA').value = lvPickRow.manual && lvPickRow.manual.ha != null ? lvPickRow.manual.ha : '';
+    renderPickList();
+  }
+  function pickUnified(){
+    var out = [];
+    (lvAll || []).forEach(function(it){ out.push({ k:'q', sn: lvSnap(it) }); });
+    (apifCache.list || []).forEach(function(fx){ out.push({ k:'a', fx: fx, sn: apifSnap(fx) }); });
+    var seen = {};
+    return out.filter(function(o){
+      if(!o.sn || (!o.sn.home && !o.sn.away)) return false;
+      if(seen[o.sn.id]) return false;
+      seen[o.sn.id] = 1;
+      return true;
+    });
+  }
+  function renderPickList(){
+    var q = el('lvPickQ').value.trim();
+    var list = pickUnified();
+    if(q) list = list.filter(function(o){
+      return lvHit(q, o.sn.home) || lvHit(q, o.sn.away) || apifNameHit(q, o.sn.home) || apifNameHit(q, o.sn.away);
+    });
+    var today = todayStr();
+    list.sort(function(a, b){
+      var ta = (a.sn.sdate === today ? 0 : 1), tb = (b.sn.sdate === today ? 0 : 1);
+      if(ta !== tb) return ta - tb;
+      return String(b.sn.sdate + ' ' + (b.sn.time || '')).localeCompare(String(a.sn.sdate + ' ' + (a.sn.time || '')));
+    });
+    var box = el('lvPickList');
+    if(!list.length){ box.innerHTML = '<div class="hint" style="padding:14px 0;text-align:center">没找到，换个队名关键词试试（有 Key 时也会列出 API 赛程）</div>'; return; }
+    box.innerHTML = list.slice(0, 80).map(function(o, i){
+      var st = lvStatusOf(o.sn);
+      return '<div class="lv-pick" data-pick="' + i + '"><b>' + esc(o.sn.home) + ' vs ' + esc(o.sn.away) + '</b>'
+        + ' <span>' + esc(lvStamp(o.sn)) + ' · ' + esc(st.t) + ' · ' + esc(lvScoreTxt(o.sn))
+        + (o.k === 'a' ? ' · API' : '') + '</span></div>';
+    }).join('');
+    lvPickCache = list.slice(0, 80);
+  }
+  var lvPickCache = [];
+
+  el('lvAdd').addEventListener('click', liveAdd);
+  el('lvRefresh').addEventListener('click', function(){
+    if(apifKey && apifExhausted()){
+      uiAlert('API 今日免费额度已用完（' + apifUsedGet() + '/' + apifLimitGet() + ' 次）。\n本次只刷新默认源；额度按 UTC 0 点（北京时间早上 8 点）重置。');
+      livePull();
+      return;
+    }
+    if(!lvData.length && !lvAll){ livePull(null, true); uiAlert('正在获取赛程…'); return; }
+    livePull(null, true);
+  });
+  el('lvList').addEventListener('click', function(e){
+    var pk = e.target.closest('[data-lv-pick]'), dl = e.target.closest('[data-lv-del]');
+    var hc = e.target.closest('[data-hist-clear]'), ht = e.target.closest('[data-hist-toggle]');
+    var gd = e.target.closest('[data-gdel]');
+    if(hc){
+      var hn = 0, seenH = {};
+      lvData.forEach(function(r){ var b = lvBatchOf(r); if(!seenH[b] && lvBatchOld(b)){ seenH[b] = 1; hn += lvBatchRows(b).length; } });
+      uiConfirm('清空全部历史场次？\n共 ' + hn + ' 场，只删实况看板，不影响记账。', function(ok){
+        if(!ok) return;
+        lvData = lvData.filter(function(r){ return !lvBatchOld(lvBatchOf(r)); });
+        lvSave(); renderLive(); lvErr('历史已清空');
+      });
+      return;
+    }
+    if(ht){ lvHistOpen = !lvHistOpen; renderLive(); return; }
+    if(ht && !hc){ lvHistOpen = !lvHistOpen; renderLive(); return; }
+    if(gd){
+      var gname = gd.dataset.gdel;
+      var gn = lvBatchRows(gname).length;
+      var gtitle = lvBatchRows(gname).length ? lvGroupOf(lvBatchRows(gname)[0]) : '';
+      uiConfirm('清空这组「' + gtitle + '」？\n本组 ' + gn + ' 场会一起移除（不影响记账）。', function(ok){
+        if(!ok) return;
+        lvData = lvData.filter(function(r){ return lvBatchOf(r) !== gname; });
+        lvSave(); renderLive(); lvErr('已清空一组「' + gtitle + '」');
+      });
+      return;
+    }
+    if(pk){ lvOpenPick(+pk.dataset.lvPick); return; }
+    if(dl){
+      var i = +dl.dataset.lvDel, row = lvData[i];
+      uiConfirm('移除这场实况？\n「' + row.home + ' VS ' + row.away + '」\n（只删实况看板，不影响记账）', function(ok){
+        if(!ok) return;
+        lvData.splice(i, 1); lvSave(); renderLive();
+      });
+    }
+  });
+  el('lvPickCancel').addEventListener('click', function(){ el('lvPickMask').classList.remove('show'); lvPickRow = null; });
+  el('lvPickQ').addEventListener('input', renderPickList);
+  el('lvManSave').addEventListener('click', function(){
+    if(!lvPickRow) return;
+    var hv = el('lvManH').value.trim(), av = el('lvManA').value.trim();
+    if(hv === '' || av === ''){ uiAlert('两个比分都要填，例如 1 : 0'); return; }
+    if(isNaN(Number(hv)) || isNaN(Number(av))){ uiAlert('比分请填数字'); return; }
+    var hh = el('lvManHH').value.trim(), ha = el('lvManHA').value.trim();
+    var man = { h: String(Math.abs(Math.round(Number(hv)))), a: String(Math.abs(Math.round(Number(av)))) };
+    if(hh !== '' && ha !== '' && !isNaN(Number(hh)) && !isNaN(Number(ha))){
+      man.hh = String(Math.abs(Math.round(Number(hh))));
+      man.ha = String(Math.abs(Math.round(Number(ha))));
+    }
+    lvPickRow.manual = man; lvPickRow.final = null; lvPickRow.stale = 0;
+    lvSave(); renderLive();
+    el('lvPickMask').classList.remove('show'); lvPickRow = null;
+    lvErr('已按手动比分显示（联网匹配到赛程后会以实时数据为准）');
+  });
+  el('lvPickList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-pick]'); if(!b) return;
+    var it = lvPickCache[+b.dataset.pick];
+    if(!it || !lvPickRow) return;
+    var sn = it.sn;
+    lvPickRow.mid = String(sn.id);
+    lvPickRow.snap = sn; lvPickRow.manual = null; lvPickRow.stale = 0;
+    lvPickRow.final = (sn.state === '3') ? sn : null;
+    if(it.k === 'a' && it.fx){
+      var tt = it.fx.teams || {};
+      apifAliasSet(lvPickRow.home, (tt.home || {}).name);
+      apifAliasSet(lvPickRow.away, (tt.away || {}).name);
+    }
+    lvSave(); renderLive();
+    el('lvPickMask').classList.remove('show'); lvPickRow = null;
+    lvErr('已绑定到手动选择的场次');
+  });
+  apifInitUI();
+  renderLive();
+  lvTimer = setInterval(function(){
+    if(ui.tab !== 'live') return;
+    if(document.hidden) return;
+    livePull();
+  }, 30000);
+
   // ================= 底部标签栏切换 =================
-  var TAB_PANES = { ledger:'tabLedger', stats:'tabStats', calc:'tabCalc', more:'tabMore' };
-  var tabScroll = { ledger:0, stats:0, calc:0, more:0 };
+  var TAB_PANES = { ledger:'tabLedger', stats:'tabStats', calc:'tabCalc', live:'tabLive', more:'tabMore' };
+  var tabScroll = { ledger:0, stats:0, calc:0, live:0, more:0 };
   function switchTab(name){
     if(!TAB_PANES[name]) return;
     if(ui.tab && TAB_PANES[ui.tab]) tabScroll[ui.tab] = window.scrollY || window.pageYOffset || 0;
@@ -1399,6 +2432,7 @@
     });
     if(name === 'stats') renderStats();
     if(name === 'calc'){ renderRate(); renderPresets(); }
+    if(name === 'live'){ renderLive(); livePull(); }
     if(name === 'more' && !menuOpen){
       menuOpen = true;
       el('menuBody').classList.add('open');
@@ -1893,7 +2927,7 @@
   }
   function davPayload(){
     return JSON.stringify({
-      app:'bet_profit_tracker', version:'1.3.3',
+      app:'bet_profit_tracker', version:'1.3.5',
       savedAt:new Date().toISOString(), state:state
     });
   }
