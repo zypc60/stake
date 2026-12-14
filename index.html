@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v1.3.5 版本号按用户要求改回 1.3.5；教程去掉“不需要谷歌账号”字样；v1.5.3 刷新时只对没比分/缺半场且非历史的场次查 API，完赛齐全与历史不查；额度用尽点刷新弹窗提醒并只刷默认源；v1.5.2 「换一场」列出 API 赛程（选中后记住队名对照）；自动刷新只用默认源、手动刷新/新粘贴才查 API；单场半全场/总进球/比分归入单关；输入源标注（默认/API/手动）；v1.5.1 组按开球时间倒序（组内取更早一场为基准）；卡片标注数据源（默认/API），手动比分不标；完赛缺半场自动用已有值或 API 回补；教程改为说明 QQ/163/Gmail 邮箱均可注册；v1.5.0 新增 API-Football 第二数据源（更多页填 Key，本机保存，不写进源码）+ Key 获取教程；中文队名自动映射 + 未匹配可手填；完赛比分本地存档、断线保留最后比分；v1.4.0 完赛比分本地存档（源里移除后不再变未匹配）/ 找不到时保留上次快照并标“已断线” / 点比分可直接改半场+全场 / 顶部提示精简 / v1.3.9 / 2026-12-14 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；实况每次粘贴单独成一轮（不与其他轮混并），今天+昨天的场次留在大卡片并按开赛时间倒序，昨天以前归历史、保留 7 天；显示半场/全场与让球条件；30 秒自动刷新、可手动换场；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
+<!-- build: v1.3.7 主页面去掉数据源说明框，只保留 API源刷新 确认弹窗（提示标黄、确定继续独立成行）；实况两个按钮定名「默认源刷新」「API源刷新」（说明行与弹窗文案同步）；v1.3.7 实况按钮改名为「默认源」「API源」并加一行推荐说明（实时看比分用默认源省额度、API源只补历史/缺数据），API源确认弹窗内也提示；v1.3.6 实况「API 补全」改为二次确认（弹窗写明本次最多消耗次数、剩余额度，取消不消耗）；刷新拆成「刷新比分（默认源）」与「API 补全」两个按钮，API 补全手动触发、显示本次消耗与今日已用；断线场次也计入需补；版本号按用户要求改回 1.3.5；教程去掉“不需要谷歌账号”字样；v1.5.3 刷新时只对没比分/缺半场且非历史的场次查 API，完赛齐全与历史不查；额度用尽点刷新弹窗提醒并只刷默认源；v1.5.2 「换一场」列出 API 赛程（选中后记住队名对照）；自动刷新只用默认源、手动刷新/新粘贴才查 API；单场半全场/总进球/比分归入单关；输入源标注（默认/API/手动）；v1.5.1 组按开球时间倒序（组内取更早一场为基准）；卡片标注数据源（默认/API），手动比分不标；完赛缺半场自动用已有值或 API 回补；教程改为说明 QQ/163/Gmail 邮箱均可注册；v1.5.0 新增 API-Football 第二数据源（更多页填 Key，本机保存，不写进源码）+ Key 获取教程；中文队名自动映射 + 未匹配可手填；完赛比分本地存档、断线保留最后比分；v1.4.0 完赛比分本地存档（源里移除后不再变未匹配）/ 找不到时保留上次快照并标“已断线” / 点比分可直接改半场+全场 / 顶部提示精简 / v1.3.9 / 2026-12-14 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；实况每次粘贴单独成一轮（不与其他轮混并），今天+昨天的场次留在大卡片并按开赛时间倒序，昨天以前归历史、保留 7 天；显示半场/全场与让球条件；30 秒自动刷新、可手动换场；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -106,6 +106,8 @@
   .bet-actions{display:flex;gap:6px;margin-top:4px}
   .mini-btn{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;color:#475569;font-size:12px;padding:4px 10px;cursor:pointer}
   .mini-btn:active{opacity:.85}
+  .lv-tools{display:flex;gap:6px;flex-shrink:0}
+  .mini-btn.api{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe;font-weight:600}
   .mini-btn.danger{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
   .edit-sheet{max-width:430px}
   .edit-sheet h3{font-size:15px;font-weight:700;margin-bottom:10px}
@@ -297,6 +299,8 @@
   .dlg{background:#fff;border-radius:16px;width:100%;max-width:320px;padding:20px 18px 16px;box-shadow:0 12px 32px rgba(15,23,42,.18);animation:dlgIn .16s ease-out}
   @keyframes dlgIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
   .dlg-msg{font-size:14px;color:var(--text);line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .dlg-tip{display:block;margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#fff8e1;border:1px solid #f5d78a;color:#a15c00;font-size:13px;line-height:1.5;white-space:normal}
+  .dlg-ask{display:block;margin-top:10px}
   .dlg-acts{display:flex;gap:10px;margin-top:18px}
   .dlg-acts .dg{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:#f8fafc;color:#475569;font-size:14px;font-weight:600;cursor:pointer}
   .dlg-acts .dg.primary{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -338,7 +342,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>投注盈亏记账 <span class="ver">1.3.5</span></h1>
+  <h1>投注盈亏记账 <span class="ver">1.3.7</span></h1>
   <!-- ============ Tab1 记账 ============ -->
   <div class="tab-pane show" id="tabLedger">
   <!-- 顶部说明（可折叠，仅本页显示） -->
@@ -530,7 +534,10 @@
       <div class="card-head" style="flex-direction:column;align-items:stretch;gap:8px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <h2 style="margin:0">比赛实况</h2>
-          <button type="button" class="mini-btn" id="lvRefresh">刷新比分</button>
+          <span class="lv-tools">
+            <button type="button" class="mini-btn" id="lvRefresh">默认源刷新</button>
+            <button type="button" class="mini-btn api" id="lvApiRefresh">API源刷新</button>
+          </span>
         </div>
       </div>
       <div class="lv-addrow">
@@ -549,7 +556,7 @@
   <div class="tab-pane" id="tabMore">
   <div class="card">
     <div class="sub-title" style="margin-top:0">比分数据源 · API-Football</div>
-    <div class="hint" style="margin:0 0 10px">填了 Key 后，默认源里缺的场次（英超/西甲/德甲/意甲/法甲等）能补上。为省额度：<b>自动刷新只用默认源</b>，只有手动点「刷新比分」或新粘贴一轮时才查 API。</div>
+    <div class="hint" style="margin:0 0 10px">填了 Key 后，默认源里缺的场次（英超/西甲/德甲/意甲/法甲等）能补上。为省额度：<b>自动刷新只用默认源</b>，只有手动点「API源刷新」或新粘贴一轮时才查 API。</div>
     <label>API Key</label>
     <input type="password" id="apifKey" placeholder="粘贴 dashboard 里的 Key（形如 1a2b3c4d…）" spellcheck="false" autocomplete="off">
     <div class="btn-row" style="margin-top:10px">
@@ -926,7 +933,7 @@
   var dlgCb = null;
   function uiConfirm(msg, cb, opt){
     opt = opt || {};
-    el('dlgMsg').textContent = msg;
+    if(opt && opt.html){ el('dlgMsg').innerHTML = msg; } else { el('dlgMsg').textContent = msg; }
     el('dlgCancel').style.display = opt.onlyOk ? 'none' : '';
     var okBtn = el('dlgOk');
     okBtn.textContent = opt.okText || '确定';
@@ -1754,17 +1761,19 @@
   function apifNeedRows(){
     return lvData.filter(function(r){
       if(r.manual || lvIsOld(r)) return false;
+      if(r.stale) return true;
       var fin = r.final || (r.snap && r.snap.state === '3' ? r.snap : null);
       if(fin) return (!fin.half && !r.half);
       return !r.snap;
     });
   }
-  function apifFill(cb){
+  function apifFill(cb, force){
     if(!apifKey){ if(cb) cb(false); return; }
     if(apifExhausted()){ apifStateSet('今日额度已用完（' + apifUsedGet() + '/' + apifLimitGet() + '），只刷默认源'); if(cb) cb(false); return; }
-    if(!apifNeedRows().length){ if(cb) cb(false); return; }
-    // 先用今天的数据（5 分钟内复用，不重复消耗额度）
-    apifDay(todayStr(), 300000, function(err1){
+    if(!force && !apifNeedRows().length){ if(cb) cb(false); return; }
+    // 手动点「API 补全」时强制拉新；其余情况今天的数据 5 分钟内复用，不重复消耗额度
+    var ttlT = force ? 0 : 300000, ttlY = force ? 0 : 1800000;
+    apifDay(todayStr(), ttlT, function(err1){
       var ch = apifApply();
       var left = apifNeedRows();
       apifRefreshState(err1 ? ('API 报错：' + err1) : '');
@@ -1772,7 +1781,7 @@
       if(!left.length || new Date().getHours() >= 8){ if(cb) cb(ch); return; }
       var y = new Date(Date.now() - 864e5);
       var yd = y.getFullYear() + '-' + pad(y.getMonth() + 1) + '-' + pad(y.getDate());
-      apifDay(yd, 1800000, function(err2){
+      apifDay(yd, ttlY, function(err2){
         var ch2 = apifApply() || ch;
         apifRefreshState(err2 ? ('API 报错：' + err2) : '');
         if(cb) cb(ch2);
@@ -1947,13 +1956,19 @@
     xhr.ontimeout = function(){ cb('联网超时，请稍后重试'); };
     try{ xhr.send(); }catch(e){ cb('联网失败，请检查网络'); }
   }
-  function livePull(onDone, useApi){
+  function livePull(onDone, useApi, fallbackApi){
     if(lvBusy) return;
     lvBusy = true;
     lvErr('正在获取最新比分…');
     lvFetch(true, function(err, list){
       lvBusy = false;
-      if(err){ lvErr(err); renderLive(); return; }
+      if(err){
+        lvErr(err); renderLive();
+        if(useApi && fallbackApi){
+          apifFill(function(ch){ if(ch){ lvSave(); renderLive(); lvErr('默认源没返回数据，已用 API 补齐'); } }, true);
+        }
+        return;
+      }
       lvAll = list;
       var hit = 0;
       lvData.forEach(function(row){
@@ -2276,7 +2291,7 @@
       if(miss.length && added === 1 && miss.length === 1){
         uiAlert('已添加，但赛程里暂时没匹配到「' + miss[0].home + ' VS ' + miss[0].away + '」\n可点该行「换一场」手动挑，或直接手填比分');
       }
-    }, true);
+    }, true, true);
   }
   function esc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
@@ -2329,6 +2344,33 @@
   var lvPickCache = [];
 
   el('lvAdd').addEventListener('click', liveAdd);
+  var apifManualAt = 0;
+  function apifManual(){
+    if(Date.now() - apifManualAt < 10000){ uiAlert('刚查过一次，10 秒内不用重复点，省额度。实时刷新请用「默认源刷新」。'); return; }
+    if(!apifKey){ uiAlert('还没填 API Key。\n去「更多 → 比分数据源 · API-Football」粘贴 Key 并保存，再回来点这里。'); return; }
+    if(apifExhausted()){ uiAlert('API 今日免费额度已用完（' + apifUsedGet() + '/' + apifLimitGet() + ' 次）。\n额度按 UTC 0 点（北京时间早上 8 点）重置。'); return; }
+    var need = apifNeedRows().length;
+    var left = Math.max(0, apifLimitGet() - apifUsedGet());
+    uiConfirm('【API源刷新】会调用 API-Football，最多消耗 ' + (need || 1) + ' 次额度（今日已用 ' + apifUsedGet() + '/' + apifLimitGet() + '，剩 ' + left + ' 次）。\n\n只补缺比分的场次，已完赛的不会再查。'
+      + '<div class="dlg-tip">实时看比分请用「默认源刷新」，不消耗额度</div>'
+      + '<div class="dlg-ask">确定继续？</div>', function(ok){
+      if(ok) apifManualGo();
+    }, { okText:'开始补全', html:true });
+  }
+  function apifManualGo(){
+    apifManualAt = Date.now();
+    var before = apifUsedGet();
+    lvErr('正在用 API 补全场次…');
+    apifFill(function(ch){
+      var used = Math.max(0, apifUsedGet() - before);
+      lvSave(); renderLive();
+      var n = 0;
+      lvData.forEach(function(r){ if(r.snap && r.snap.src === 'api') n++; });
+      lvErr('API 已补全 ' + n + ' 场 · 本次消耗 ' + used + ' 次 · 今日已用 ' + apifUsedGet() + '/' + apifLimitGet());
+      if(!ch) uiAlert('这次没从 API 拿到新数据。\n可能该场次不在今天的赛程里，或队名对不上——可点该行「换一场」手动挑一次，之后会自动记住队名。');
+    }, true);
+  }
+  el('lvApiRefresh').addEventListener('click', apifManual);
   el('lvRefresh').addEventListener('click', function(){
     if(apifKey && apifExhausted()){
       uiAlert('API 今日免费额度已用完（' + apifUsedGet() + '/' + apifLimitGet() + ' 次）。\n本次只刷新默认源；额度按 UTC 0 点（北京时间早上 8 点）重置。');
@@ -2927,7 +2969,7 @@
   }
   function davPayload(){
     return JSON.stringify({
-      app:'bet_profit_tracker', version:'1.3.5',
+      app:'bet_profit_tracker', version:'1.3.7',
       savedAt:new Date().toISOString(), state:state
     });
   }
