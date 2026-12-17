@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v1.3.1 再补竞彩常卖的南美（智利/哥伦比亚/乌拉圭/秘鲁/厄瓜多尔/巴拉圭/玻利维亚）、英甲英乙、葡超希腊补全、亚冠西亚队；队名对照扩充到全球主要联赛（英冠西乙德乙意乙葡超苏超比甲土超俄乌希腊瑞士奥地利北欧东欧日韩中澳西亚非洲美洲）约 500 队；补法乙/荷乙（含法丙、荷甲常见队）中英文对照 50+ 队；更多页「比分数据源」与「云备份与设置」两张卡片默认折叠、点标题展开（进入更多页不再自动展开）；没有开球时间的组（刚导入未绑定场次）排在最上方而不是置底；主页面去掉数据源说明框，只保留 API源刷新 确认弹窗（提示标黄、确定继续独立成行）；实况两个按钮定名「默认源刷新」「API源刷新」（说明行与弹窗文案同步）；v1.3.7 实况按钮改名为「默认源」「API源」并加一行推荐说明（实时看比分用默认源省额度、API源只补历史/缺数据），API源确认弹窗内也提示；v1.3.6 实况「API 补全」改为二次确认（弹窗写明本次最多消耗次数、剩余额度，取消不消耗）；刷新拆成「刷新比分（默认源）」与「API 补全」两个按钮，API 补全手动触发、显示本次消耗与今日已用；断线场次也计入需补；版本号按用户要求改回 1.3.5；教程去掉“不需要谷歌账号”字样；v1.5.3 刷新时只对没比分/缺半场且非历史的场次查 API，完赛齐全与历史不查；额度用尽点刷新弹窗提醒并只刷默认源；v1.5.2 「换一场」列出 API 赛程（选中后记住队名对照）；自动刷新只用默认源、手动刷新/新粘贴才查 API；单场半全场/总进球/比分归入单关；输入源标注（默认/API/手动）；v1.5.1 组按开球时间倒序（组内取更早一场为基准）；卡片标注数据源（默认/API），手动比分不标；完赛缺半场自动用已有值或 API 回补；教程改为说明 QQ/163/Gmail 邮箱均可注册；v1.5.0 新增 API-Football 第二数据源（更多页填 Key，本机保存，不写进源码）+ Key 获取教程；中文队名自动映射 + 未匹配可手填；完赛比分本地存档、断线保留最后比分；v1.4.0 完赛比分本地存档（源里移除后不再变未匹配）/ 找不到时保留上次快照并标“已断线” / 点比分可直接改半场+全场 / 顶部提示精简 / v1.3.9 / 2026-12-14 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；实况每次粘贴单独成一轮（不与其他轮混并），今天+昨天的场次留在大卡片并按开赛时间倒序，昨天以前归历史、保留 7 天；显示半场/全场与让球条件；30 秒自动刷新、可手动换场；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
+<!-- build: v1.3.2.1 再补竞彩常卖的南美（智利/哥伦比亚/乌拉圭/秘鲁/厄瓜多尔/巴拉圭/玻利维亚）、英甲英乙、葡超希腊补全、亚冠西亚队；队名对照扩充到全球主要联赛（英冠西乙德乙意乙葡超苏超比甲土超俄乌希腊瑞士奥地利北欧东欧日韩中澳西亚非洲美洲）约 500 队；补法乙/荷乙（含法丙、荷甲常见队）中英文对照 50+ 队；更多页「比分数据源」与「云备份与设置」两张卡片默认折叠、点标题展开（进入更多页不再自动展开）；没有开球时间的组（刚导入未绑定场次）排在最上方而不是置底；主页面去掉数据源说明框，只保留 API源刷新 确认弹窗（提示标黄、确定继续独立成行）；实况两个按钮定名「默认源刷新」「API源刷新」（说明行与弹窗文案同步）；v1.3.7 实况按钮改名为「默认源」「API源」并加一行推荐说明（实时看比分用默认源省额度、API源只补历史/缺数据），API源确认弹窗内也提示；v1.3.6 实况「API 补全」改为二次确认（弹窗写明本次最多消耗次数、剩余额度，取消不消耗）；刷新拆成「刷新比分（默认源）」与「API 补全」两个按钮，API 补全手动触发、显示本次消耗与今日已用；断线场次也计入需补；版本号按用户要求改回 1.3.5；教程去掉“不需要谷歌账号”字样；v1.5.3 刷新时只对没比分/缺半场且非历史的场次查 API，完赛齐全与历史不查；额度用尽点刷新弹窗提醒并只刷默认源；v1.5.2 「换一场」列出 API 赛程（选中后记住队名对照）；自动刷新只用默认源、手动刷新/新粘贴才查 API；单场半全场/总进球/比分归入单关；输入源标注（默认/API/手动）；v1.5.1 组按开球时间倒序（组内取更早一场为基准）；卡片标注数据源（默认/API），手动比分不标；完赛缺半场自动用已有值或 API 回补；教程改为说明 QQ/163/Gmail 邮箱均可注册；v1.5.0 新增 API-Football 第二数据源（更多页填 Key，本机保存，不写进源码）+ Key 获取教程；中文队名自动映射 + 未匹配可手填；完赛比分本地存档、断线保留最后比分；v1.4.0 完赛比分本地存档（源里移除后不再变未匹配）/ 找不到时保留上次快照并标“已断线” / 点比分可直接改半场+全场 / 顶部提示精简 / v1.3.9 / 2026-12-14 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；实况每次粘贴单独成一轮（不与其他轮混并），今天+昨天的场次留在大卡片并按开赛时间倒序，昨天以前归历史、保留 7 天；显示半场/全场与让球条件；30 秒自动刷新、可手动换场；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -223,7 +223,7 @@
   .hrow button{flex:0 0 auto;background:none;border:none;color:#9aa1ab;font-size:11px;padding:2px 0 2px 2px;cursor:pointer}
   .lv-vd{display:inline-block;font-style:normal;font-size:11px;line-height:1.5;padding:0 6px;border-radius:8px;margin-left:2px}
   .lv-vd.hit{background:#e7f7ec;color:#15803d;border:1px solid #b7e3c4}
-  .lv-vd.miss{background:#f3f4f6;color:#6b7280;border:1px solid #e5e7eb}
+  .lv-vd.miss{background:#fdecec;color:#dc2626;border:1px solid #f5c2c2}
   .lv-item{padding:11px 0;border-bottom:1px dashed var(--line)}
   .lv-item:last-child{border-bottom:none}
   .lv-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -353,7 +353,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>投注盈亏记账 <span class="ver">1.3.1</span></h1>
+  <h1>投注盈亏记账 <span class="ver">1.3.2.1</span></h1>
   <!-- ============ Tab1 记账 ============ -->
   <div class="tab-pane show" id="tabLedger">
   <!-- 顶部说明（可折叠，仅本页显示） -->
@@ -858,6 +858,7 @@
   var PLAN_KEYS = ['single','double','third'];
   function pad(x){ return String(x).padStart(2,'0'); }
   function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function utcStr(){ var d=new Date(); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
   function weekdayOf(dateStr){ var d=new Date(dateStr+'T00:00:00'); return WD[d.getDay()]||''; }
   function normDate(s){
     s=String(s||'').trim();
@@ -1600,7 +1601,7 @@
     '凯尔特人':['Celtic'],'格拉斯哥流浪者':['Rangers','Glasgow Rangers'],'加拉塔萨雷':['Galatasaray'],'费内巴切':['Fenerbahce'],
     '奥林匹亚科斯':['Olympiacos'],'布鲁日':['Club Brugge'],'安德莱赫特':['Anderlecht'],'萨尔茨堡':['Salzburg','Red Bull Salzburg'],
     '顿涅茨克矿工':['Shakhtar Donetsk','Shakhtar'],'贝尔格莱德红星':['Red Star Belgrade','Crvena Zvezda'],
-    '哥本哈根':['Copenhagen','FC Kobenhavn'],'中日德兰':['Midtjylland'],'马尔默':['Malmo','Malmö'],
+    '哥本哈根':['Copenhagen','FC Kobenhavn'],'中日德兰':['Midtjylland','FC Midtjylland'],'马尔默':['Malmo','Malmö'],
     '罗森博格':['Rosenborg'],'博多闪耀':['Bodo Glimt','Bodø/Glimt'],'莫尔德':['Molde'],'布兰':['Brann'],
     '浦和红钻':['Urawa Red Diamonds','Urawa'],'川崎前锋':['Kawasaki Frontale','Kawasaki'],'横滨水手':['Yokohama F. Marinos','Yokohama'],
     '鹿岛鹿角':['Kashima Antlers','Kashima'],'神户胜利船':['Vissel Kobe','Kobe'],'全北现代':['Jeonbuk Motors','Jeonbuk'],
@@ -1699,7 +1700,7 @@
     '布加勒斯特星':['FCSB','Steaua'],'克卢日':['CFR Cluj'],'克拉约瓦':['Universitatea Craiova'],'布加勒斯特快速':['Rapid Bucuresti'],
     '谢普西':['Sepsi'],'博托沙尼':['Botosani'],'加拉蒂':['Otelul Galati'],
     '游击队':['Partizan'],'伏伊伏丁那':['Vojvodina'],'拉德尼奇基':['Radnicki'],
-    '萨格勒布迪纳摩':['Dinamo Zagreb'],'哈伊杜克':['Hajduk Split'],'里耶卡':['Rijeka'],'奥西耶克':['Osijek'],'瓦拉日丁':['Varazdin'],
+    '萨格勒布迪纳摩':['Dinamo Zagreb'],'哈伊杜克':['Hajduk Split'],'哈依杜克':['Hajduk Split','Hajduk'],'斯海杜克':['Hajduk Split','Hajduk'],'中日得兰':['Midtjylland','FC Midtjylland'],'凯拉特':['Kairat Almaty','Kairat','FC Kairat'],'里耶卡':['Rijeka'],'奥西耶克':['Osijek'],'瓦拉日丁':['Varazdin'],
     '斯拉文':['Slaven Belupo'],'伊斯特拉':['Istra 1961'],'萨格勒布火车头':['Lokomotiva Zagreb'],
     '布拉迪斯拉发斯洛万':['Slovan Bratislava'],'日利纳':['Zilina'],'特尔纳瓦斯巴达':['Spartak Trnava'],'费伦茨瓦罗斯':['Ferencvaros'],
     '卢多戈雷茨':['Ludogorets'],'列夫斯基':['Levski Sofia'],'卡拉巴赫':['Qarabag'],'阿斯塔纳':['Astana'],
@@ -1751,12 +1752,12 @@
   function apifUsedGet(){
     try{
       var o = JSON.parse(localStorage.getItem(APIF_USE_LS) || '{}');
-      if(o && o.d === todayStr()) return o.n || 0;
+      if(o && o.d === utcStr()) return o.n || 0;
     }catch(e){}
     return 0;
   }
   function apifUsedAdd(n){
-    try{ localStorage.setItem(APIF_USE_LS, JSON.stringify({ d: todayStr(), n: apifUsedGet() + (n || 0) })); }catch(e){}
+    try{ localStorage.setItem(APIF_USE_LS, JSON.stringify({ d: utcStr(), n: apifUsedGet() + (n || 0) })); }catch(e){}
   }
   var APIF_LIMIT_LS = 'bet_apif_limit_v1';
   function apifLimitGet(){ try{ var v = +localStorage.getItem(APIF_LIMIT_LS); return v > 0 ? v : 100; }catch(e){ return 100; } }
@@ -1928,19 +1929,22 @@
     if(hist){ apifFillHist(cb); return; }
     // 手动点「API 补全」时强制拉新；其余情况今天的数据 5 分钟内复用，不重复消耗额度
     var ttlT = force ? 0 : 300000, ttlY = force ? 0 : 1800000;
-    apifDay(todayStr(), ttlT, function(err1){
-      var ch = apifApply();
-      var left = apifNeedRows();
-      apifRefreshState(err1 ? ('API 报错：' + err1) : '');
-      // 只有凌晨、且今天的数据仍补不齐（昨晚开赛的球）时，才额外查昨天（30 分钟内复用）
-      if(!left.length || new Date().getHours() >= 8){ if(cb) cb(ch); return; }
-      var y = new Date(Date.now() - 864e5);
-      var yd = y.getFullYear() + '-' + pad(y.getMonth() + 1) + '-' + pad(y.getDate());
-      apifDay(yd, ttlY, function(err2){
-        var ch2 = apifApply() || ch;
-        apifRefreshState(err2 ? ('API 报错：' + err2) : '');
-        if(cb) cb(ch2);
+    var ch = false;
+    function step(d, ttl, next){
+      apifDay(d, ttl, function(err){
+        var c = apifApply();
+        ch = ch || c;
+        apifRefreshState(err ? ('API 报错：' + err) : '');
+        if(apifNeedRows().length && next){ next(); return; }
+        if(cb) cb(ch);
       });
+    }
+    var y = new Date(Date.now() - 864e5), yd = y.getFullYear() + '-' + pad(y.getMonth() + 1) + '-' + pad(y.getDate());
+    var t = new Date(Date.now() + 864e5), td = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+    // 顺序：今天 → 凌晨补昨天 → 明天（次日凌晨开赛的球）
+    step(todayStr(), ttlT, function(){
+      if(new Date().getHours() < 8) step(yd, ttlY, function(){ step(td, ttlT, null); });
+      else step(td, ttlT, null);
     });
   }
   // 历史场次：按这些场次所在的日期逐个抓（同一天只花 1 次；本地缓存内不重复花）
@@ -2265,7 +2269,14 @@
     if(!tok) return null;
     var bm = tok.match(/^(\d+)[:：](\d+)$/);
     if(bm) return (+bm[1] === hs && +bm[2] === as);
-    var tm = tok.match(/^总?进球(\d+)(?:[-~到](\d+))?([+＋])?$/);
+    if(/球/.test(tok) && /^\d/.test(tok)){
+      var tot = hs + as, nums = (tok.match(/\d+/g) || []).map(Number);
+      if(tok.indexOf('+') >= 0 || tok.indexOf('＋') >= 0) return tot >= nums[0];
+      if(nums.length === 1) return tot === nums[0];
+      if(nums.length === 2 && /[-~到]/.test(tok)) return tot >= nums[0] && tot <= nums[1];
+      return nums.indexOf(tot) >= 0;
+    }
+    var tm = tok.match(/^(?:总|进球)?(\d+)(?:[-~到](\d+))?([+＋])?$/);
     if(tm){
       var tot = hs + as;
       if(tm[3]) return tot >= +tm[1];
@@ -2298,10 +2309,19 @@
     if(isNaN(hs) || isNaN(as)) return null;
     var half = sn.half || row.half || null;
     var hh = half ? Number(half.h) : null, ha = half ? Number(half.a) : null;
-    if(!String(row.play || '').trim()) return null;
-    var toks = String(row.play).split(/[+\/、,，]/).filter(function(x){ return x.trim(); });
-    if(!toks.length) return null;
+    var ps = String(row.play || '');
+    if(!ps.trim()) return null;
     var cap = lvCap(row), hit = false, unknown = false;
+    // 总进球玩法（3/4/5球、2-3、7+ 等）在拆分前整体判定
+    if(/球/.test(ps)){
+      var nums = (ps.match(/\d+/g) || []).map(Number), tot = hs + as;
+      if(/\+|＋/.test(ps)){ return tot >= nums[0] ? 'hit' : 'miss'; }
+      if(nums.length === 2 && /[-~到]/.test(ps)){ return (tot >= nums[0] && tot <= nums[1]) ? 'hit' : 'miss'; }
+      if(nums.length > 1){ return nums.indexOf(tot) >= 0 ? 'hit' : 'miss'; }
+      return tot === nums[0] ? 'hit' : 'miss';
+    }
+    var toks = ps.split(/[+\/、,，]/).filter(function(x){ return x.trim(); });
+    if(!toks.length) return null;
     toks.forEach(function(t){
       var r = lvTokJudge(t, hs, as, hh, ha, cap);
       if(r === true) hit = true;
@@ -2494,15 +2514,21 @@
       var home = lvTidy(m[2]), away = lvTidy(m[3]);
       if(!home || !away) continue;
       var rest = ln.slice(m.index + m[0].length);
-      var play = '';
+      var num = m[1] || '', play = '';
       var pm = rest.match(/[（(]([^）)]{1,24})[）)]/);
-      if(!pm){
-        var nxt = lines[i + 1] ? lvTidy(lines[i + 1]) : '';
-        pm = nxt.match(/^[（(]([^）)]{1,24})[）)]/);
+      if(pm) play = pm[1];
+      // 编号、玩法另起一行（如下一行只有 003，再下一行是（胜胜）），向前找两行
+      for(var k = i + 1; k < Math.min(lines.length, i + 3); k++){
+        var nx = lvTidy(lines[k]);
+        if(!num && /^\d{3,4}$/.test(nx)) num = nx;
+        if(!play){
+          var pn = nx.match(/[（(]([^）)]{1,24})[）)]/);
+          if(pn) play = pn[1];
+        }
       }
-      if(pm) play = pm[1].replace(/[（()）\s]/g, ' ').trim();
+      play = (play || '').replace(/[（()）\s]/g, ' ').trim();
       play = play.replace(/^[（(]/,'').replace(/[）)]$/,'').trim();
-      out.push({ num: m[1] || '', home: home, away: away, play: play, group: group });
+      out.push({ num: num, home: home, away: away, play: play, group: group });
     }
     // 让球条件：如「注意007的让球为主队加1球」「007 让一球」
     var HC = /(\d{3,4})[^0-9]{0,16}?让\s*([一+＋加减\-－]?\s*\d)\s*球/g;
@@ -3265,7 +3291,7 @@
   }
   function davPayload(){
     return JSON.stringify({
-      app:'bet_profit_tracker', version:'1.3.1',
+      app:'bet_profit_tracker', version:'1.3.2.1',
       savedAt:new Date().toISOString(), state:state
     });
   }
