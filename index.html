@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v1.3.2.1 再补竞彩常卖的南美（智利/哥伦比亚/乌拉圭/秘鲁/厄瓜多尔/巴拉圭/玻利维亚）、英甲英乙、葡超希腊补全、亚冠西亚队；队名对照扩充到全球主要联赛（英冠西乙德乙意乙葡超苏超比甲土超俄乌希腊瑞士奥地利北欧东欧日韩中澳西亚非洲美洲）约 500 队；补法乙/荷乙（含法丙、荷甲常见队）中英文对照 50+ 队；更多页「比分数据源」与「云备份与设置」两张卡片默认折叠、点标题展开（进入更多页不再自动展开）；没有开球时间的组（刚导入未绑定场次）排在最上方而不是置底；主页面去掉数据源说明框，只保留 API源刷新 确认弹窗（提示标黄、确定继续独立成行）；实况两个按钮定名「默认源刷新」「API源刷新」（说明行与弹窗文案同步）；v1.3.7 实况按钮改名为「默认源」「API源」并加一行推荐说明（实时看比分用默认源省额度、API源只补历史/缺数据），API源确认弹窗内也提示；v1.3.6 实况「API 补全」改为二次确认（弹窗写明本次最多消耗次数、剩余额度，取消不消耗）；刷新拆成「刷新比分（默认源）」与「API 补全」两个按钮，API 补全手动触发、显示本次消耗与今日已用；断线场次也计入需补；版本号按用户要求改回 1.3.5；教程去掉“不需要谷歌账号”字样；v1.5.3 刷新时只对没比分/缺半场且非历史的场次查 API，完赛齐全与历史不查；额度用尽点刷新弹窗提醒并只刷默认源；v1.5.2 「换一场」列出 API 赛程（选中后记住队名对照）；自动刷新只用默认源、手动刷新/新粘贴才查 API；单场半全场/总进球/比分归入单关；输入源标注（默认/API/手动）；v1.5.1 组按开球时间倒序（组内取更早一场为基准）；卡片标注数据源（默认/API），手动比分不标；完赛缺半场自动用已有值或 API 回补；教程改为说明 QQ/163/Gmail 邮箱均可注册；v1.5.0 新增 API-Football 第二数据源（更多页填 Key，本机保存，不写进源码）+ Key 获取教程；中文队名自动映射 + 未匹配可手填；完赛比分本地存档、断线保留最后比分；v1.4.0 完赛比分本地存档（源里移除后不再变未匹配）/ 找不到时保留上次快照并标“已断线” / 点比分可直接改半场+全场 / 顶部提示精简 / v1.3.9 / 2026-12-14 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；实况每次粘贴单独成一轮（不与其他轮混并），今天+昨天的场次留在大卡片并按开赛时间倒序，昨天以前归历史、保留 7 天；显示半场/全场与让球条件；30 秒自动刷新、可手动换场；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
+<!-- build: v1.3.2.2 再补竞彩常卖的南美（智利/哥伦比亚/乌拉圭/秘鲁/厄瓜多尔/巴拉圭/玻利维亚）、英甲英乙、葡超希腊补全、亚冠西亚队；队名对照扩充到全球主要联赛（英冠西乙德乙意乙葡超苏超比甲土超俄乌希腊瑞士奥地利北欧东欧日韩中澳西亚非洲美洲）约 500 队；补法乙/荷乙（含法丙、荷甲常见队）中英文对照 50+ 队；更多页「比分数据源」与「云备份与设置」两张卡片默认折叠、点标题展开（进入更多页不再自动展开）；没有开球时间的组（刚导入未绑定场次）排在最上方而不是置底；主页面去掉数据源说明框，只保留 API源刷新 确认弹窗（提示标黄、确定继续独立成行）；实况两个按钮定名「默认源刷新」「API源刷新」（说明行与弹窗文案同步）；v1.3.7 实况按钮改名为「默认源」「API源」并加一行推荐说明（实时看比分用默认源省额度、API源只补历史/缺数据），API源确认弹窗内也提示；v1.3.6 实况「API 补全」改为二次确认（弹窗写明本次最多消耗次数、剩余额度，取消不消耗）；刷新拆成「刷新比分（默认源）」与「API 补全」两个按钮，API 补全手动触发、显示本次消耗与今日已用；断线场次也计入需补；版本号按用户要求改回 1.3.5；教程去掉“不需要谷歌账号”字样；v1.5.3 刷新时只对没比分/缺半场且非历史的场次查 API，完赛齐全与历史不查；额度用尽点刷新弹窗提醒并只刷默认源；v1.5.2 「换一场」列出 API 赛程（选中后记住队名对照）；自动刷新只用默认源、手动刷新/新粘贴才查 API；单场半全场/总进球/比分归入单关；输入源标注（默认/API/手动）；v1.5.1 组按开球时间倒序（组内取更早一场为基准）；卡片标注数据源（默认/API），手动比分不标；完赛缺半场自动用已有值或 API 回补；教程改为说明 QQ/163/Gmail 邮箱均可注册；v1.5.0 新增 API-Football 第二数据源（更多页填 Key，本机保存，不写进源码）+ Key 获取教程；中文队名自动映射 + 未匹配可手填；完赛比分本地存档、断线保留最后比分；v1.4.0 完赛比分本地存档（源里移除后不再变未匹配）/ 找不到时保留上次快照并标“已断线” / 点比分可直接改半场+全场 / 顶部提示精简 / v1.3.9 / 2026-12-14 / 预设支持独立倍率（编辑/列表展示/导入时一并应用）；预设列表弹窗限高可滚动，预设多时不再超出页面；新建预设无默认投入；存为预设按实际轮数；实况每次粘贴单独成一轮（不与其他轮混并），今天+昨天的场次留在大卡片并按开赛时间倒序，昨天以前归历史、保留 7 天；显示半场/全场与让球条件；30 秒自动刷新、可手动换场；滑动读数松手即收起；每日/月度收益只统计已结束轮次 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -353,7 +353,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>投注盈亏记账 <span class="ver">1.3.2.1</span></h1>
+  <h1>投注盈亏记账 <span class="ver">1.3.2.2</span></h1>
   <!-- ============ Tab1 记账 ============ -->
   <div class="tab-pane show" id="tabLedger">
   <!-- 顶部说明（可折叠，仅本页显示） -->
@@ -1620,9 +1620,9 @@ function utcStr(){ var d=new Date(); return d.getUTCFullYear()+'-'+pad(d.getUTCM
     '马斯特里赫特':['Maastricht','MVV'],'阿尔梅勒城':['Almere City','Almere'],'威廉二世':['Willem II'],
     '海牙':['ADO Den Haag','Den Haag'],'坎布尔':['Cambuur','SC Cambuur'],'奥斯':['TOP Oss','Oss'],
     '登博斯':['Den Bosch','FC Den Bosch'],'埃克塞尔西奥':['Excelsior'],'精英':['Excelsior'],
-    '海尔蒙德':['Helmond Sport','Helmond'],'维特斯':['Vitesse'],'特尔斯达':['Telstar'],'格拉夫夏普':['De Graafschap','Graafschap'],
+    '海尔蒙德':['Helmond Sport','Helmond'],'维特斯':['Vitesse'],'特尔斯达':['Telstar'],'格拉夫夏普':['De Graafschap','Graafschap'],'格拉夫':['De Graafschap','Graafschap'],
     '埃因霍温青年':['Jong PSV'],'阿贾克斯青年':['Jong Ajax'],'乌德勒支青年':['Jong Utrecht'],'阿尔克马尔青年':['Jong AZ'],
-    '赫拉克勒斯':['Heracles','Heracles Almelo'],'奈梅亨':['NEC','NEC Nijmegen'],'鹿特丹斯巴达':['Sparta Rotterdam'],
+    '赫拉克勒斯':['Heracles','Heracles Almelo'],'赫拉克勒':['Heracles','Heracles Almelo'],'奈梅亨':['NEC','NEC Nijmegen'],'鹿特丹斯巴达':['Sparta Rotterdam'],
     '福图纳锡塔德':['Fortuna Sittard'],'海伦芬':['Heerenveen'],'兹沃勒':['PEC Zwolle','Zwolle'],
     '布雷达':['NAC Breda','Breda'],    '前进之鹰':['Go Ahead Eagles'],
     '巴恩斯利':['Barnsley'],'斯蒂夫尼奇':['Stevenage'],'韦尔港':['Port Vale'],'曼斯菲尔德':['Mansfield'],'克鲁':['Crewe'],
@@ -1653,7 +1653,7 @@ function utcStr(){ var d=new Date(); return d.getUTCFullYear()+'-'+pad(d.getUTCM
     '皇家奥维耶多':['Oviedo'],'奥维耶多':['Oviedo'],'卡迪斯':['Cadiz'],'加的斯':['Cadiz'],'科尔多瓦':['Cordoba'],'特内里费':['Tenerife'],
     '韦斯卡':['Huesca'],'米兰德斯':['Mirandes'],'布尔戈斯':['Burgos'],'埃尔切':['Elche'],'莱万特':['Levante'],'拉科鲁尼亚':['Deportivo La Coruna','Deportivo'],
     '桑坦德':['Racing Santander'],'阿尔瓦塞特':['Albacete'],'马拉加':['Malaga'],'费罗尔':['Racing Ferrol'],'埃爾登塞':['Eldense'],'卡斯特利翁':['Castellon'],
-    '沙尔克':['Schalke','Schalke 04'],'纽伦堡':['Nurnberg'],'杜塞尔多夫':['Dusseldorf'],'帕德博恩':['Paderborn'],'卡尔斯鲁厄':['Karlsruher'],
+    '沙尔克':['Schalke','Schalke 04'],'纽伦堡':['Nurnberg','Nürnberg','1. FC Nürnberg'],'奥斯纳':['Osnabruck','Osnabrück','VfL Osnabrück'],'奥斯纳布吕克':['Osnabruck','Osnabrück','VfL Osnabrück'],'杜塞尔多夫':['Dusseldorf'],'帕德博恩':['Paderborn'],'卡尔斯鲁厄':['Karlsruher'],
     '汉诺威':['Hannover'],'马格德堡':['Magdeburg'],'柏林赫塔':['Hertha Berlin','Hertha'],'布伦瑞克':['Braunschweig'],'菲尔特':['Greuther Furth'],
     '达姆施塔特':['Darmstadt'],'埃尔弗斯贝格':['Elversberg'],'乌尔姆':['Ulm'],'明斯特':['Munster','Preussen Munster'],'比勒费尔德':['Bielefeld'],
     '德累斯顿':['Dresden','Dynamo Dresden'],'罗斯托克':['Rostock'],'曼海姆':['Mannheim'],'科特布斯':['Cottbus'],'亚琛':['Aachen'],
@@ -1845,11 +1845,15 @@ function utcStr(){ var d=new Date(); return d.getUTCFullYear()+'-'+pad(d.getUTCM
   function apifNameHit(cn, en){
     var c = apifCands(cn), n = apifNm(en);
     if(!c.length || !n) return 0;
-    for(var i = 0; i < c.length; i++){
-      var v = apifNm(c[i]);
-      if(!v) continue;
-      if(v === n) return 100;
-      if(v.length >= 6 && (n.indexOf(v) >= 0 || v.indexOf(n) >= 0)) return 70;
+    // 先找精确相等（100），再退回包含（70）；避免短候选先命中包含就提前返回
+    var i, v;
+    for(i = 0; i < c.length; i++){
+      v = apifNm(c[i]);
+      if(v && v === n) return 100;
+    }
+    for(i = 0; i < c.length; i++){
+      v = apifNm(c[i]);
+      if(v && v.length >= 6 && (n.indexOf(v) >= 0 || v.indexOf(n) >= 0)) return 70;
     }
     return 0;
   }
@@ -2499,7 +2503,7 @@ function utcStr(){ var d=new Date(); return d.getUTCFullYear()+'-'+pad(d.getUTCM
   function liveParseAll(text){
     var raw = lvClean(text);
     var lines = raw.split(/\n+/);
-    var out = [], group = '';
+    var out = [], group = '', used = [];
     var re = new RegExp("(\\d{3,4})?[ ]*" + LV_TEAM + "[ ]*(?:VS|vs|Vs|vS|对)[ ]*" + LV_TEAM);
     for(var i = 0; i < lines.length; i++){
       var ln = lvTidy(lines[i]);
@@ -2517,14 +2521,28 @@ function utcStr(){ var d=new Date(); return d.getUTCFullYear()+'-'+pad(d.getUTCM
       var num = m[1] || '', play = '';
       var pm = rest.match(/[（(]([^）)]{1,24})[）)]/);
       if(pm) play = pm[1];
-      // 编号、玩法另起一行（如下一行只有 003，再下一行是（胜胜）），向前找两行
-      for(var k = i + 1; k < Math.min(lines.length, i + 3); k++){
-        var nx = lvTidy(lines[k]);
-        if(!num && /^\d{3,4}$/.test(nx)) num = nx;
-        if(!play){
-          var pn = nx.match(/[（(]([^）)]{1,24})[）)]/);
-          if(pn) play = pn[1];
-        }
+      // 玩法行识别：纯胜/平/负、两字半全场、让胜平负、总进球、比分、让球
+      function playTok(t){
+        if(!t || /^\d{3,4}$/.test(t) || /VS|vs/i.test(t)) return '';
+        if(/^(单关|双关|半全场|总进球|比分|[一二三四五六]号单|[一二三四五六七八九十]{1,2}串[一二三四五六七八九十]{1,2})$/.test(t)) return '';
+        var pc = t.match(/[（(]([^）)]{1,24})[）)]/);
+        if(pc) return pc[1];
+        if(/^(让胜|让平|让负|胜|平|负|[胜平负]{2}|总进球|比分|[0-9]\+?球|[0-9](?:[-/][0-9])?\+?球|[0-9]\/[0-9]\/[0-9]球|让球[主客][+-]\d)$/.test(t)) return t;
+        return '';
+      }
+      // 编号/玩法可能在队名行之前（003 / 纽伦堡VS奥斯纳 / 胜）或之后，先向后扫未占用行，再向前扫，避免串到下一场的编号
+      var k;
+      for(k = i - 1; k >= 0 && k >= i - 3; k--){
+        if(used[k]) continue;
+        var tb = lvTidy(lines[k]); if(!tb) continue;
+        if(!num && /^\d{3,4}$/.test(tb)){ num = tb; used[k] = 1; continue; }
+        if(!play){ var pb = playTok(tb); if(pb){ play = pb; used[k] = 1; } }
+      }
+      for(k = i + 1; k < Math.min(lines.length, i + 3); k++){
+        if(used[k]) continue;
+        var tf = lvTidy(lines[k]); if(!tf) continue;
+        if(!num && /^\d{3,4}$/.test(tf)){ num = tf; used[k] = 1; continue; }
+        if(!play){ var pf = playTok(tf); if(pf){ play = pf; used[k] = 1; } }
       }
       play = (play || '').replace(/[（()）\s]/g, ' ').trim();
       play = play.replace(/^[（(]/,'').replace(/[）)]$/,'').trim();
@@ -3291,7 +3309,7 @@ function utcStr(){ var d=new Date(); return d.getUTCFullYear()+'-'+pad(d.getUTCM
   }
   function davPayload(){
     return JSON.stringify({
-      app:'bet_profit_tracker', version:'1.3.2.1',
+      app:'bet_profit_tracker', version:'1.3.2.2',
       savedAt:new Date().toISOString(), state:state
     });
   }
